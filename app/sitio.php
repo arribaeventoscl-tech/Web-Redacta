@@ -13,6 +13,15 @@ function sitio_ejecutar(string $ruta): void
 
     /* Direcciones de servicio: siguen disponibles aun en mantenimiento */
     switch ($seccion) {
+        case 'importar': /* temporal: ver app/importar.php */
+            $clave = Ajustes::obtener('clave_importar');
+            if (es_post() && $clave !== '' && hash_equals($clave, post('clave'))) {
+                require WR_RAIZ . '/app/importar.php';
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(importar_categoria(post('categoria'), max(1, min(20, (int) post('cuantas')))), JSON_UNESCAPED_UNICODE);
+                return;
+            }
+            break;
         case 'contar':
             sitio_contar();
         case 'tareas':
