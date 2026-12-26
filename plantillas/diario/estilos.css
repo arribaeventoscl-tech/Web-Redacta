@@ -3,6 +3,11 @@
 .mancheta { text-align: center; padding-top: 22px; padding-bottom: 14px; }
 .mancheta .marca { font-size: 46px; }
 .mancheta p { margin: 4px 0 0; color: var(--texto-2); font-style: italic; }
+.mancheta.con-banner { display: flex; align-items: center; justify-content: space-between; gap: 24px; text-align: left; }
+.mancheta .zona-junto_logo { flex: 0 1 728px; }
+.franja-portada { margin-top: 20px; }
+.franja-portada .zona { margin-bottom: 0; }
+@media (max-width: 900px) { .mancheta.con-banner { flex-direction: column; text-align: center; gap: 12px; } .mancheta .zona-junto_logo { flex: none; width: 100%; } }
 .barra { border-top: 3px solid var(--secundario); border-bottom: 1px solid var(--borde); }
 .zona-cabecera .menu > ul { justify-content: center; }
 .zona-cabecera .menu a { text-transform: uppercase; font-size: 13px; letter-spacing: .04em; }

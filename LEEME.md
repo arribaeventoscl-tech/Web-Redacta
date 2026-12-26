@@ -35,6 +35,12 @@ Se entra por `https://tu-sitio/<dirección-secreta>`. No hay enlaces hacia él d
 
 Para poner publicidad dentro de una noticia usa el botón «Publicidad» del editor.
 
+### Grupos de noticias y logo (Diseño)
+
+- **Grupo de noticias:** bloque que muestra una categoría como Portada (1 grande y 3 al costado), Mosaico, Tres columnas, Dos grandes, Destacada con lista o Carrusel, con efecto a elección. Un grupo no repite las noticias de los anteriores y, si hay grupos en la portada, reemplazan al listado automático.
+- **Publicidad:** la zona «Junto al logo» recibe el banner de la cabecera; entre los grupos se pueden intercalar bloques de publicidad.
+- **Logo:** puede ser un SVG, con un alto distinto para computador y celular.
+
 ## Correo
 
 Recién instalado, el modo es **«No enviar»**: los correos quedan en `almacen/correos/`. Configura SMTP en Ajustes → Correo. Para que los boletines salgan solos, crea en el hosting la tarea programada que se muestra en la sección Boletines.

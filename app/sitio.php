@@ -108,10 +108,18 @@ function sitio_mostrar(array $pagina): void
         $variables[] = '--fuente-titulos: ' . $fuentes[Ajustes::obtener('fuente')];
     }
 
-    $zonaLateral = $pagina['sin_lateral'] ? '' : Bloques::zona('lateral');
+    /* La portada va primero: sus grupos eligen las noticias antes que los demás */
     $zonaArriba = $pagina['portada'] ? Bloques::zona('portada_superior') : '';
+    $zonaLateral = $pagina['sin_lateral'] ? '' : Bloques::zona('lateral');
+    foreach (['logo_alto' => '--logo-alto', 'logo_alto_movil' => '--logo-alto-movil'] as $ajuste => $variable) {
+        if ((int) Ajustes::obtener($ajuste) > 0) {
+            $variables[] = "$variable: " . (int) Ajustes::obtener($ajuste) . 'px';
+        }
+    }
 
-    $logoHtml = $logo ? '<img src="' . e(Medios::url($logo['ruta'])) . '" alt="' . e($sitio) . '">' : '<span>' . e($sitio) . '</span>';
+    $svg = Ajustes::obtener('logo_svg');
+    $fuente = $svg !== '' ? 'data:image/svg+xml;base64,' . base64_encode($svg) : ($logo ? e(Medios::url($logo['ruta'])) : '');
+    $logoHtml = $fuente !== '' ? '<img src="' . $fuente . '" alt="' . e($sitio) . '">' : '<span>' . e($sitio) . '</span>';
     $redes = '';
     foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'x' => 'X', 'youtube' => 'YouTube'] as $red => $texto) {
         if (preg_match('~^https?://~', Ajustes::obtener($red))) {
@@ -180,6 +188,12 @@ function sitio_listado(array $pagina, array $filtros, int $numero): void
     $filas = Contenido::publicadas($filtros, $porPagina, ($numero - 1) * $porPagina);
 
     $html = $pagina['titulo'] !== '' ? '<header class="encabezado"><h1>' . e($pagina['titulo']) . '</h1>' . (!empty($pagina['descripcion']) ? '<p>' . e($pagina['descripcion']) . '</p>' : '') . '</header>' : '';
+
+    /* Si la portada se armó con grupos de noticias, ellos reemplazan al listado automático */
+    if (!empty($pagina['portada']) && $numero === 1 && Bloques::hayGrupos()) {
+        $filas = [];
+        $paginas = 1;
+    }
 
     if ($esPortada && $filas) {
         /* La principal es la destacada más reciente; si no hay, la última */

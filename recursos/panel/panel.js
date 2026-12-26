@@ -363,7 +363,13 @@
   if (formDiseno) {
     var op = JSON.parse(formDiseno.dataset.opciones);
     var zonas = {};
-    var bloque = function (d) {
+    /* Para distinguir varios grupos sin tener que abrirlos */
+    var resumen = function (tipo, c) {
+      if (tipo !== 'grupo') return '';
+      var nombre = function (lista, id) { var x = lista.filter(function (o) { return String(o.id) === String(id); })[0]; return x ? x.nombre.replace(/^(— )+/, '') : ''; };
+      return ' · ' + (nombre(op.categorias, c.categoria || 0) || 'Todas') + ' · ' + (nombre(op.estilos, c.estilo || 'mosaico'));
+    };
+    var bloque =function (d) {
       var c = d.config || {};
       var li = crear('li', { 'class': 'ordenable-item' });
       var titulo = crear('input', { 'class': 'control' });
@@ -387,6 +393,12 @@
         cuerpo.appendChild(campo(etiqueta, t));
         leer[nombre] = function () { return t.value; };
       };
+      if (d.tipo === 'grupo') {
+        lista('categoria', 'Categoría', op.categorias);
+        lista('estilo', 'Tipo de grupo', op.estilos);
+        lista('efecto', 'Efecto al pasar el mouse', op.efectos);
+        numero('cantidad', 'Cuántas noticias (vacío = según el tipo)', '');
+      }
       if (d.tipo === 'menu') lista('menu', 'Menú', op.menus);
       if (d.tipo === 'ultimas' || d.tipo === 'mas_leidas') { numero('cantidad', 'Cuántas', 5); lista('categoria', 'Categoría', op.categorias); }
       if (d.tipo === 'suscripcion') { lista('lista', 'Para qué', op.listas); texto('texto', 'Texto de invitación', 2); }
@@ -406,7 +418,7 @@
       abrir.addEventListener('click', function () { cuerpo.hidden = !cuerpo.hidden; });
       var acciones = botonesOrden(li);
       acciones.insertBefore(abrir, acciones.firstChild);
-      li.appendChild(crear('div', { 'class': 'ordenable-cabeza' }, [crear('span', { 'class': 'asa', texto: '⠿', title: 'Arrastrar' }), crear('strong', { texto: op.tipos[d.tipo] }), acciones]));
+      li.appendChild(crear('div', { 'class': 'ordenable-cabeza' }, [crear('span', { 'class': 'asa', texto: '⠿', title: 'Arrastrar' }), crear('strong', { texto: op.tipos[d.tipo] + resumen(d.tipo, c) }), acciones]));
       li.appendChild(cuerpo);
       li.leer = function (zona) {
         var config = {};
@@ -435,9 +447,10 @@
       /* Sin arrastre (celular): un toque lo agrega a la columna lateral */
       ficha.addEventListener('click', function () {
         var li = nuevo();
-        zonas.lateral.appendChild(li);
+        var destino = tipo === 'grupo' ? 'contenido_superior' : 'lateral';
+        zonas[destino].appendChild(li);
         li.scrollIntoView({ block: 'center' });
-        window.UI.aviso('Bloque agregado a la columna lateral', 'info');
+        window.UI.aviso('Bloque agregado a «' + op.zonas[destino] + '»', 'info');
       });
       paleta.appendChild(ficha);
     });

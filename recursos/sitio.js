@@ -32,6 +32,27 @@
   if (vistos.length) datos.v = vistos.join(',');
   if (datos.p || datos.v) enviar(datos);
 
+  /* Grupos de noticias: aparecen al llegar a ellos */
+  if ('IntersectionObserver' in window) {
+    var observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.remove('oculto');
+        en.target.classList.add('visible');
+        observador.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.grupo').forEach(function (g) {
+      if (g.getBoundingClientRect().top > window.innerHeight) { g.classList.add('oculto'); observador.observe(g); }
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var flecha = e.target.closest('.grupo .flecha');
+    if (!flecha) return;
+    var tira = flecha.parentNode.querySelector('.grupo-items');
+    tira.scrollBy({ left: (flecha.classList.contains('anterior') ? -1 : 1) * tira.clientWidth * 0.8 });
+  });
+
   /* Los banners de imagen cuentan el clic en el servidor; los HTML, aquí */
   document.addEventListener('click', function (e) {
     var banner = e.target.closest('.banner[data-tipo="html"]');

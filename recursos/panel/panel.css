@@ -75,7 +75,8 @@ code { background: var(--fondo-suave); padding: 1px 6px; border-radius: 6px; wor
 .zonas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .zona-diseno { border: 2px dashed var(--borde-fuerte); border-radius: 14px; padding: 10px; }
 .zona-diseno h3 { font-size: 12.5px; margin-bottom: 8px; }
-.zona-cabecera, .zona-portada_superior, .zona-pie { grid-column: 1 / -1; }
+.zona-cabecera, .zona-junto_logo, .zona-portada_superior, .zona-pie { grid-column: 1 / -1; }
+.vista-logo { max-height: 60px; max-width: 100%; align-self: flex-start; }
 .zona-contenido_superior { grid-column: span 2; }
 .zona-lateral { grid-column: 3; grid-row: span 2; }
 .zona-contenido_inferior { grid-column: span 2; }

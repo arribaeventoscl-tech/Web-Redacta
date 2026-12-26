@@ -7,6 +7,7 @@ final class Bloques
     /* Las mismas zonas en todas las plantillas: cambiar de plantilla conserva el diseño */
     public const ZONAS = [
         'cabecera' => 'Cabecera (bajo el logo)',
+        'junto_logo' => 'Junto al logo (banner)',
         'portada_superior' => 'Portada: arriba',
         'contenido_superior' => 'Sobre el contenido',
         'lateral' => 'Columna lateral',
@@ -14,15 +15,30 @@ final class Bloques
         'pie' => 'Pie de página',
     ];
 
+    /* estilo => [nombre, noticias que muestra si no se indica otra cantidad] */
+    public const ESTILOS = [
+        'portada' => ['Portada: una grande y tres al costado', 4],
+        'mosaico' => ['Mosaico: una grande y dos apiladas', 3],
+        'columnas' => ['Tres columnas', 3],
+        'duo' => ['Dos grandes', 2],
+        'lista' => ['Destacada con lista', 5],
+        'carrusel' => ['Carrusel deslizable', 8],
+    ];
+
+    public const EFECTOS = ['zoom' => 'Zoom en la foto', 'elevar' => 'Elevar la tarjeta', 'brillo' => 'Brillo que cruza', 'ninguno' => 'Sin efecto'];
+
     public const TIPOS = [
-        'menu' => 'Menú', 'publicidad' => 'Publicidad', 'ultimas' => 'Últimas noticias', 'mas_leidas' => 'Más leídas',
+        'grupo' => 'Grupo de noticias', 'menu' => 'Menú','publicidad' => 'Publicidad', 'ultimas' => 'Últimas noticias', 'mas_leidas' => 'Más leídas',
         'categorias' => 'Secciones', 'buscador' => 'Buscador', 'suscripcion' => 'Suscripción', 'html' => 'Texto o HTML',
     ];
 
     private static ?array $porZona = null;
     private static ?array $banners = null;
 
-    public static function zona(string $zona): string
+    /* Noticias ya mostradas por un grupo, para no repetirlas en el siguiente */
+    private static array $mostradas = [];
+
+    private static function cargar(): void
     {
         if (self::$porZona === null) {
             self::$porZona = [];
@@ -30,16 +46,73 @@ final class Bloques
                 self::$porZona[$b['zona']][] = $b;
             }
         }
+    }
+
+    /* ¿La portada está armada con grupos? Entonces no se agrega el listado automático */
+    public static function hayGrupos(): bool
+    {
+        self::cargar();
+        foreach (['portada_superior', 'contenido_superior', 'contenido_inferior'] as $zona) {
+            if (in_array('grupo', array_column(self::$porZona[$zona] ?? [], 'tipo'), true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static function zona(string $zona): string
+    {
+        self::cargar();
         $html = '';
         foreach (self::$porZona[$zona] ?? [] as $b) {
             $config = json_decode($b['config'], true) ?: [];
-            $cuerpo = self::cuerpo($b['tipo'], $config);
+            $cuerpo = $b['tipo'] === 'grupo' ? self::grupo($config, $b['titulo']) : self::cuerpo($b['tipo'], $config);
             if ($cuerpo !== '') {
-                $titulo = $b['titulo'] !== '' ? '<h2 class="bloque-titulo">' . e($b['titulo']) . '</h2>' : '';
+                $titulo = $b['titulo'] !== '' && $b['tipo'] !== 'grupo' ?'<h2 class="bloque-titulo">' . e($b['titulo']) . '</h2>' : '';
                 $html .= '<section class="bloque bloque-' . e($b['tipo']) . '">' . $titulo . $cuerpo . '</section>';
             }
         }
         return $html === '' ? '' : '<div class="zona zona-' . $zona . '">' . $html . '</div>';
+    }
+
+    private static function grupo(array $c, string $titulo): string
+    {
+        $estilo = isset(self::ESTILOS[$c['estilo'] ?? '']) ? $c['estilo'] : 'mosaico';
+        $efecto = isset(self::EFECTOS[$c['efecto'] ?? '']) ? $c['efecto'] : 'zoom';
+        $cantidad = max(0, min(20, (int) ($c['cantidad'] ?? 0))) ?: self::ESTILOS[$estilo][1];
+        $id = (int) ($c['categoria'] ?? 0);
+        $categoria = Contenido::categorias()[$id] ?? null;
+        $filtros = ['categoria' => $categoria ? $id : 0, 'excluir' => self::$mostradas];
+        /* La portada parte con la noticia destacada */
+        $filas = $estilo === 'portada' ? Contenido::publicadas($filtros + ['destacada' => true], 1) : [];
+        if ($filas) {
+            $filtros['excluir'] = array_merge(self::$mostradas, [(int) $filas[0]['id']]);
+        }
+        $filas = array_merge($filas, Contenido::publicadas($filtros, $cantidad - count($filas)));
+        if (!$filas) {
+            return '';
+        }
+
+        $items = '';
+        foreach ($filas as $i => $p) {
+            self::$mostradas[] = (int) $p['id'];
+            $enlace = e(Contenido::enlace($p));
+            $grande = $i === 0 && in_array($estilo, ['portada', 'mosaico', 'lista'], true) || $estilo === 'duo';
+            $imagen = '';
+            if ($p['ruta']) {
+                $srcset = Medios::srcset($p);
+                $imagen = '<img src="' . e(Medios::direccion($p, $grande ? 'media' : 'miniatura')) . '"' . ($srcset ? ' srcset="' . e($srcset) . '" sizes="(max-width: 700px) 100vw, ' . ($grande ? '800px' : '400px') . '"' : '')
+                    . ' alt="' . e($p['alt']) . '" loading="' . ($estilo === 'portada' && $i === 0 ? 'eager' : 'lazy') . '">';
+            }
+            $items .= '<article class="nota-g' . ($i === 0 ? ' primera' : '') . '"><a class="foto" href="' . $enlace . '" tabindex="-1" aria-hidden="true">' . $imagen . '</a>'
+                . '<div class="texto"><h3><a href="' . $enlace . '">' . e($p['titulo']) . '</a></h3><time datetime="' . e($p['fecha_publicacion']) . '">' . fecha($p['fecha_publicacion']) . '</time></div></article>';
+        }
+
+        $nombre = $titulo !== '' ? $titulo : ($categoria['nombre'] ?? '');
+        $cabeza = $nombre === '' ? '' : '<header class="grupo-cabeza"><h2>' . e($nombre) . '</h2>'
+            . ($categoria ? '<a href="' . e(url('categoria/' . $categoria['slug'])) . '">Ver más →</a>' : '') . '</header>';
+        $flechas = $estilo === 'carrusel' ? '<button type="button" class="flecha anterior" aria-label="Anteriores">‹</button><button type="button" class="flecha siguiente" aria-label="Siguientes">›</button>' : '';
+        return '<div class="grupo grupo-' . $estilo . ' efecto-' . $efecto . '">' . $cabeza . '<div class="grupo-marco"><div class="grupo-items cuantas-' . count($filas) . '">' . $items . '</div>' . $flechas . '</div></div>';
     }
 
     private static function cuerpo(string $tipo, array $c): string

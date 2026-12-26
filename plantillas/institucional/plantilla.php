@@ -2,6 +2,7 @@
 <header class="cabecera">
   <div class="contenedor fila-cabecera">
     <a class="marca" href="<?= e(url()) ?>"><?= $logoHtml ?></a>
+    <?= Bloques::zona('junto_logo') ?>
     <?= Bloques::zona('cabecera') ?>
   </div>
 </header>
