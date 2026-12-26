@@ -110,7 +110,7 @@ final class Bloques
                 $imagen = '<img src="' . e(Medios::direccion($p, $grande ? 'media' : 'miniatura')) . '"' . ($srcset ? ' srcset="' . e($srcset) . '" sizes="(max-width: 700px) 100vw, ' . ($grande ? '800px' : '400px') . '"' : '')
                     . ' alt="' . e($p['alt']) . '" loading="' . ($estilo === 'portada' && $i === 0 ? 'eager' : 'lazy') . '">';
             }
-            $items .= '<article class="nota-g' . ($i === 0 ? ' primera' : '') . '"><a class="foto" href="' . $enlace . '" tabindex="-1" aria-hidden="true">' . $imagen . '</a>'
+            $items .= '<article class="nota-g' . ($i === 0 ? ' primera' : '') . '">' . boton_editar($p) . '<a class="foto" href="' . $enlace . '" tabindex="-1" aria-hidden="true">' . $imagen . '</a>'
                 . '<div class="texto"><h3><a href="' . $enlace . '">' . e($p['titulo']) . '</a></h3><time datetime="' . e($p['fecha_publicacion']) . '">' . fecha($p['fecha_publicacion']) . '</time></div></article>';
         }
 

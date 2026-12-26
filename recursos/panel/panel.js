@@ -58,6 +58,26 @@
     }
   });
 
+  /* ---------- Vista ampliada de fotos y videos ---------- */
+  var visor = $('#modal-ver');
+  if (visor) {
+    var lienzo = $('.visor', visor);
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-ampliar]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      var esVideo = a.dataset.ampliar === 'video';
+      var medio = crear(esVideo ? 'video' : 'img', esVideo ? { src: a.href, controls: '', autoplay: '', playsinline: '' } : { src: a.href, alt: a.dataset.nombre });
+      lienzo.textContent = '';
+      lienzo.appendChild(medio);
+      $('h2', visor).textContent = a.dataset.nombre;
+      visor.showModal();
+    });
+    /* Al cerrar se quita el contenido para que el video deje de sonar */
+    visor.addEventListener('close', function () { lienzo.textContent = ''; });
+    visor.addEventListener('click', function (e) { if (e.target === visor || e.target === lienzo) visor.close(); });
+  }
+
   /* ---------- Subida de archivos ---------- */
   function subir(archivo) {
     var datos = new FormData();

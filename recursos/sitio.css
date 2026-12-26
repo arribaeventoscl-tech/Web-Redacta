@@ -37,6 +37,18 @@ body.cabecera-color .barra { background: var(--fondo); color: var(--texto); }
 body.cabecera-color .zona-cabecera .menu li ul { color: var(--texto); }
 body.cabecera-color:not(.plantilla-diario) .zona-cabecera .menu a:hover { color: inherit; opacity: .75; }
 
+/* Edición desde el sitio (solo con sesión) */
+.tarjeta { position: relative; }
+.editar-nota { position: absolute; top: 8px; right: 8px; z-index: 3; padding: 4px 10px; border-radius: 99px; background: rgba(17,24,39,.85); color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; }
+.editar-nota:hover { background: var(--primario); color: #fff; }
+.barra-edicion { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 8px; font-size: 14px; }
+.barra-edicion summary { list-style: none; cursor: pointer; padding: 10px 16px; border-radius: 99px; background: #111827; color: #fff; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+.barra-edicion summary::-webkit-details-marker { display: none; }
+.barra-edicion nav { position: absolute; right: 0; bottom: calc(100% + 8px); display: flex; flex-direction: column; min-width: 220px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.barra-edicion nav a { padding: 9px 12px; border-radius: 8px; color: #111827; text-decoration: none; font-weight: 600; }
+.barra-edicion nav a:hover { background: #eef2ff; }
+@media print { .barra-edicion, .editar-nota { display: none; } }
+
 /* Grupos de noticias */
 .grupo-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 3px solid var(--primario); margin-bottom: 14px; }
 .grupo-cabeza h2 { font-size: 21px; margin: 0; padding: 4px 14px; background: var(--primario); color: #fff; text-transform: uppercase; letter-spacing: .03em; }

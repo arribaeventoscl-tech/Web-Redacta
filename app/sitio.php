@@ -92,7 +92,7 @@ function sitio_plantilla(): string
 function sitio_mostrar(array $pagina): void
 {
     $plantilla = sitio_plantilla();
-    $pagina += ['titulo' => '', 'descripcion' => Ajustes::obtener('lema'), 'imagen' => '', 'canonica' => '', 'contenido' => '', 'portada' => false, 'sin_lateral' => false, 'publicacion' => 0, 'indexar' => true];
+    $pagina += ['titulo' => '', 'descripcion' => Ajustes::obtener('lema'), 'imagen' => '', 'canonica' => '', 'contenido' => '', 'portada' => false, 'sin_lateral' => false, 'publicacion' => 0, 'indexar' => true, 'editar' => null];
     $info = json_decode((string) file_get_contents(WR_RAIZ . "/plantillas/$plantilla/plantilla.json"), true) ?: [];
     $sitio = Ajustes::obtener('nombre_sitio');
     $logo = Ajustes::obtener('logo') ? BD::fila('SELECT * FROM {medios} WHERE id = ?', [(int) Ajustes::obtener('logo')]) : null;
@@ -159,12 +159,44 @@ function sitio_mostrar(array $pagina): void
 <body class="plantilla-<?= e($plantilla) ?><?= $pagina['portada'] ? ' es-portada' : '' ?><?= Ajustes::obtener('color_cabecera') !== '' ? ' cabecera-color' : '' ?>">
 <a class="saltar" href="#principal">Saltar al contenido</a>
 <?php require WR_RAIZ . "/plantillas/$plantilla/plantilla.php"; ?>
+<?= barra_edicion($pagina['editar']) ?>
 </body>
 </html>
 <?php
 }
 
 /* ---------- Páginas ---------- */
+
+/* Con sesión iniciada: el administrador edita todo; el publicador, solo lo suyo */
+function puede_editar(array $p): bool
+{
+    $u = usuario_actual();
+    return $u && (es_administrador() || (int) ($p['autor_id'] ?? 0) === (int) $u['id']);
+}
+
+function direccion_panel(string $ruta = ''): string
+{
+    return url(trim(Config::obtener('panel', 'panel') . '/' . $ruta, '/'));
+}
+
+function boton_editar(array $p): string
+{
+    return puede_editar($p) ? '<a class="editar-nota" href="' . e(direccion_panel('publicaciones/' . (int) $p['id'])) . '" aria-label="Editar: ' . e($p['titulo']) . '">✎ Editar</a>' : '';
+}
+
+/* Menú flotante de quien tiene sesión; en una noticia o página ofrece editarla */
+function barra_edicion(?array $p): string
+{
+    if (!usuario_actual()) {
+        return '';
+    }
+    $enlaces = $p && puede_editar($p)
+        ? '<a href="' . e(direccion_panel('publicaciones/' . (int) $p['id'])) . '">✎ Editar esta ' . ($p['tipo'] === 'pagina' ? 'página' : 'noticia') . '</a>' : '';
+    foreach (['publicaciones/nueva' => '＋ Nueva noticia', 'publicaciones' => 'Publicaciones', 'medios' => 'Medios', '' => 'Panel'] as $ruta => $texto) {
+        $enlaces .= '<a href="' . e(direccion_panel($ruta)) . '">' . $texto . '</a>';
+    }
+    return '<details class="barra-edicion"><summary>✎ Opciones de edición</summary><nav>' . $enlaces . '</nav></details>';
+}
 
 function sitio_tarjeta(array $p, string $clase = '', string $tamano = 'miniatura'): string
 {
@@ -176,7 +208,7 @@ function sitio_tarjeta(array $p, string $clase = '', string $tamano = 'miniatura
             . ($srcset ? ' srcset="' . e($srcset) . '" sizes="' . ($tamano === 'miniatura' ? '(max-width: 700px) 100vw, 400px' : '(max-width: 900px) 100vw, 800px') . '"' : '')
             . ' alt="' . e($p['alt']) . '"' . ($clase === 'principal' ? ' fetchpriority="high"' : ' loading="lazy"') . '></a>';
     }
-    return '<article class="tarjeta ' . $clase . '">' . $imagen . '<div class="tarjeta-texto"><h2><a href="' . $enlace . '">' . e($p['titulo']) . '</a></h2>'
+    return '<article class="tarjeta ' . $clase . '">' . boton_editar($p) . $imagen .'<div class="tarjeta-texto"><h2><a href="' . $enlace . '">' . e($p['titulo']) . '</a></h2>'
         . '<p>' . e($p['bajada']) . '</p><time datetime="' . e($p['fecha_publicacion']) . '">' . fecha($p['fecha_publicacion']) . '</time></div></article>';
 }
 
@@ -275,7 +307,7 @@ function sitio_publicacion(string $slug, ?string $tipo): void
 
     sitio_mostrar(['titulo' => $p['titulo'], 'descripcion' => $p['bajada'] ?: resumen($p['contenido']), 'contenido' => $html,
         'imagen' => $medio ? origen() . Medios::url($medio['ruta']) : '', 'canonica' => $absoluta,
-        'publicacion' => $tipo === null ? 0 : (int) $p['id'], 'indexar' => $tipo !== null]);
+        'editar' => $p, 'publicacion' => $tipo === null ? 0 : (int) $p['id'],'indexar' => $tipo !== null]);
 }
 
 function sitio_no_encontrado(): void

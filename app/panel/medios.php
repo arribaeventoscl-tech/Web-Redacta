@@ -80,7 +80,9 @@ function panel_medios(array $partes): void
         $vista = $m['tipo'] === 'imagen' ? '<img src="' . e(Medios::direccion($m, 'miniatura')) . '" alt="" loading="lazy">'
             : '<span class="medio-icono">' . e(strtoupper(pathinfo($m['ruta'], PATHINFO_EXTENSION))) . '</span>';
         $oculto = campo_csrf() . '<input type="hidden" name="id" value="' . (int) $m['id'] . '">';
-        $html .= '<figure class="medio"><a href="' . e(Medios::url($m['ruta'])) . '" target="_blank" rel="noopener">' . $vista . '</a>'
+        /* Fotos y videos se amplían en una ventana; los demás archivos se abren aparte */
+        $ampliar = $m['tipo'] === 'archivo' ? '' : ' data-ampliar="' . e($m['tipo']) . '" data-nombre="' . e($m['nombre']) . '"';
+        $html .= '<figure class="medio"><a href="' . e(Medios::url($m['ruta'])) . '" target="_blank" rel="noopener"' . $ampliar . '>' . $vista . '</a>'
             . '<figcaption><strong title="' . e($m['nombre']) . '">' . e($m['nombre']) . '</strong><small>' . ($m['ancho'] ? (int) $m['ancho'] . '×' . (int) $m['alto'] . ' · ' : '') . peso_archivo((int) $m['peso']) . '</small>'
             . '<form method="post" action="' . e(purl('medios')) . '" class="fila">' . $oculto . '<input class="control" name="alt" value="' . e($m['alt']) . '" placeholder="Descripción"><button class="btn-icono" title="Guardar descripción">' . icono('guardar') . '</button></form>'
             . '<form method="post" action="' . e(purl('medios')) . '">' . $oculto . '<input type="hidden" name="accion" value="eliminar"><button class="btn btn-blanco btn-s" data-confirmar="borrar" data-mensaje="Se borra del hosting. Las publicaciones que lo usen quedarán sin él.">Eliminar</button></form>'
@@ -89,5 +91,6 @@ function panel_medios(array $partes): void
     $html .= '</div>' . ($filas ? '' : '<div class="vacio"><strong>No hay archivos</strong></div>') . paginacion('medios', ['q' => $buscar, 'tipo' => $tipo], $pagina, $total, 24) . '</section>';
 
     $html .= modal('modal-subir', 'Subir archivos', $subida);
+    $html .= modal('modal-ver', 'Vista ampliada', '<div class="visor"></div>', '', 'dialogo-visor');
     panel_vista('Medios', $html, 'medios', ['acciones' => boton_modal('modal-subir', 'Subir archivos')]);
 }

@@ -46,7 +46,7 @@ final class Contenido
         [$donde, $parametros] = self::condiciones($filtros);
         $orden = ($filtros['orden'] ?? '') === 'leidas' ? 'p.lecturas DESC, p.fecha_publicacion DESC' : 'p.fecha_publicacion DESC, p.id DESC';
         return BD::filas(
-            "SELECT p.id, p.tipo, p.titulo, p.slug, p.bajada, p.fecha_publicacion, p.lecturas, p.destacada,
+            "SELECT p.id, p.tipo, p.titulo, p.slug, p.bajada, p.fecha_publicacion, p.lecturas, p.destacada, p.autor_id,
                     m.ruta, m.variantes, m.ancho, m.alto, m.alt
              FROM {publicaciones} p LEFT JOIN {medios} m ON m.id = p.imagen_id
              WHERE $donde ORDER BY $orden LIMIT ? OFFSET ?",
