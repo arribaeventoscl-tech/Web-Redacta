@@ -15,7 +15,7 @@ function panel_suscriptores(array $partes): void
                 volver('suscriptores', 'Escribe un nombre que no exista todavía.', 'error');
             }
             BD::insertar('listas', ['nombre' => $nombre, 'descripcion' => mb_substr(post('descripcion'), 0, 300)]);
-            volver('suscriptores', 'Lista creada. Agrega un bloque «Suscripción» en Diseño para recibir inscritos.');
+            volver('suscriptores', 'Lista creada. Agrega un bloque «Suscripción» en Bloques del sitio para recibir inscritos.');
         }
         if ($accion === 'eliminar_lista') {
             $lista = BD::fila('SELECT * FROM {listas} WHERE id = ?', [$id]);
@@ -90,13 +90,15 @@ function panel_suscriptores(array $partes): void
     }
     $html .= '</tbody></table></div>' . ($filas ? '' : '<div class="vacio"><strong>Sin suscriptores</strong></div>') . paginacion('suscriptores', $filtros, $pagina, $total, 25) . '</section>';
 
-    $html .= '<section class="tarjeta"><div class="tarjeta-titulo"><div><h2>Listas (para qué)</h2><p>Boletín, convocatoria, curso, tema…</p></div>' . boton_modal('modal-lista', 'Nueva lista', 'btn-blanco') . '</div><ul class="lista">';
+    $html .= '<section class="tarjeta"><div class="tarjeta-titulo"><div><h2>Listas (para qué)</h2><p>Boletín, convocatoria, curso, tema…</p></div>' . boton_modal('modal-lista', 'Nueva lista', 'btn-blanco') . '</div>'
+        . '<div class="tabla-contenedor"><table class="tabla"><thead><tr><th class="fija">Lista</th><th>Descripción</th><th class="num">Activos</th><th></th></tr></thead><tbody>';
     $totales = array_column(BD::filas("SELECT para_que, COUNT(*) AS n FROM {suscriptores} WHERE estado = 'activo' GROUP BY para_que"), 'n', 'para_que');
     foreach (BD::filas('SELECT * FROM {listas} ORDER BY nombre') as $l) {
-        $html .= '<li><div><strong>' . e($l['nombre']) . '</strong><small>' . numero($totales[$l['nombre']] ?? 0) . ' activos · ' . e($l['descripcion']) . '</small></div>'
-            . '<form method="post">' . campo_csrf() . '<input type="hidden" name="accion" value="eliminar_lista"><input type="hidden" name="id" value="' . (int) $l['id'] . '"><button class="btn-icono" data-confirmar="borrar">' . icono('borrar') . '</button></form></li>';
+        $html .= '<tr><td class="fija">' . e($l['nombre']) . '</td><td>' . e($l['descripcion']) . '</td><td class="num">' . numero($totales[$l['nombre']] ?? 0) . '</td>'
+            . '<td class="celda-acciones"><form method="post" class="en-linea">' . campo_csrf() . '<input type="hidden" name="accion" value="eliminar_lista"><input type="hidden" name="id" value="' . (int) $l['id'] . '">'
+            . '<button class="btn-icono" title="Eliminar" data-confirmar="borrar">' . icono('borrar') . '</button></form></td></tr>';
     }
-    $html .= '</ul></section>';
+    $html .= '</tbody></table></div>' . ($listas ? '' : '<div class="vacio"><strong>Sin listas</strong></div>') . '</section>';
 
     $html .= modal('modal-suscriptor', 'Agregar suscriptor', '<form method="post" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="agregar"><div class="campos">'
         . '<div class="campo c-6"><label>Correo</label><input class="control" type="email" name="correo" required></div><div class="campo c-6"><label>Nombre</label><input class="control" name="nombre"></div>'

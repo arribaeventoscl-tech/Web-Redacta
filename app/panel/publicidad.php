@@ -34,10 +34,11 @@ function panel_publicidad(array $partes): void
     foreach ($banners as $b) {
         [$estado, $color] = !$b['activo'] ? ['Pausado', 'e-rojo'] : (($b['hasta'] && $b['hasta'] < $hoy) ? ['Vencido', 'e-naranja'] : (($b['desde'] && $b['desde'] > $hoy) ? ['Programado', 'e-indigo'] : ['Activo', 'e-verde']));
         $mini = $b['ruta'] ? '<img class="mini" src="' . e(Medios::direccion($b, 'miniatura')) . '" alt=""> ' : '';
-        $html .= '<tr><td class="fija">' . $mini . '<a href="' . e(purl('publicidad', ['banner' => $b['id']])) . '">' . e($b['nombre']) . '</a></td><td>' . e($b['cliente']) . '</td><td><span class="etiqueta ' . $color . '">' . $estado . '</span></td>'
+        $html .= '<tr><td class="fija">' . $mini . '' . e($b['nombre']) . '</td><td>' . e($b['cliente']) . '</td><td><span class="etiqueta ' . $color . '">' . $estado . '</span></td>'
             . '<td>' . ($b['desde'] || $b['hasta'] ? fecha($b['desde'], false) . ' – ' . fecha($b['hasta'], false) : 'Sin límite') . '</td><td class="num">' . dinero($b['valor']) . '</td>'
             . '<td class="num">' . numero($b['vistas']) . '</td><td class="num">' . numero($b['clics']) . '</td><td class="num">' . numero($b['vistas'] ? $b['clics'] * 100 / $b['vistas'] : 0, 2) . '</td>'
-            . '<td class="celda-acciones"><form method="post" class="en-linea">' . campo_csrf() . '<input type="hidden" name="accion" value="eliminar_banner"><input type="hidden" name="id" value="' . (int) $b['id'] . '">'
+            . '<td class="celda-acciones"><a class="btn-icono" title="Editar" href="' . e(purl('publicidad', ['banner' => $b['id']])) . '">' . icono('editar') . '</a>'
+            . '<form method="post" class="en-linea">' . campo_csrf() . '<input type="hidden" name="accion" value="eliminar_banner"><input type="hidden" name="id" value="' . (int) $b['id'] . '">'
             . '<button class="btn-icono" title="Eliminar" data-confirmar="borrar">' . icono('borrar') . '</button></form></td></tr>';
     }
     $html .= '</tbody></table></div>' . ($banners ? '' : '<div class="vacio"><strong>Todavía no hay banners</strong></div>') . '</section>';
@@ -51,7 +52,7 @@ function panel_publicidad(array $partes): void
     $b ??= ['id' => 0, 'cliente_id' => 0, 'nombre' => '', 'tipo' => 'imagen', 'medio_id' => null, 'html' => '', 'enlace' => '', 'valor' => 0, 'desde' => null, 'hasta' => null, 'activo' => 1, 'ruta' => null, 'variantes' => ''];
 
     $banner = '<form method="post" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="banner"><input type="hidden" name="id" value="' . (int) $b['id'] . '">'
-        . '<p class="nota">Para mostrarlo, agrégalo a un bloque «Publicidad» en Diseño o insértalo dentro de una noticia.</p>';
+        . '<p class="nota">Para mostrarlo, agrégalo a un bloque «Publicidad» en Bloques del sitio o insértalo dentro de una noticia.</p>';
     if (!$clientes) {
         $banner .= '<p>Primero crea un cliente.</p></form>';
     } else {
@@ -70,12 +71,17 @@ function panel_publicidad(array $partes): void
     }
 
     $c =BD::fila('SELECT * FROM {clientes} WHERE id = ?', [(int) get('cliente')]) ?? ['id' => 0, 'nombre' => '', 'contacto' => '', 'correo' => '', 'telefono' => ''];
-    $html .= '<section class="tarjeta"><div class="tarjeta-titulo"><h2>Clientes</h2>' . boton_modal('modal-cliente', 'Nuevo cliente', 'btn-blanco') . '</div><ul class="lista">';
-    foreach ($clientes as $id => $nombre) {
-        $html .= '<li><div><a href="' . e(purl('publicidad', ['cliente' => $id])) . '">' . e($nombre) . '</a></div><form method="post">' . campo_csrf()
-            . '<input type="hidden" name="accion" value="eliminar_cliente"><input type="hidden" name="id" value="' . (int) $id . '"><button class="btn-icono" data-confirmar="borrar">' . icono('borrar') . '</button></form></li>';
+    $html .= '<section class="tarjeta"><div class="tarjeta-titulo"><h2>Clientes</h2>' . boton_modal('modal-cliente', 'Nuevo cliente', 'btn-blanco') . '</div>'
+        . '<div class="tabla-contenedor"><table class="tabla"><thead><tr><th class="fija">Cliente</th><th>Contacto</th><th>Correo</th><th>Teléfono</th><th class="num">Banners</th><th></th></tr></thead><tbody>';
+    $totales = array_count_values(array_column($banners, 'cliente_id'));
+    foreach (BD::filas('SELECT * FROM {clientes} ORDER BY nombre') as $cl) {
+        $html .= '<tr><td class="fija">' . e($cl['nombre']) . '</td><td>' . e($cl['contacto']) . '</td><td>' . e($cl['correo']) . '</td><td>' . e($cl['telefono']) . '</td>'
+            . '<td class="num">' . numero($totales[$cl['id']] ?? 0) . '</td>'
+            . '<td class="celda-acciones"><a class="btn-icono" title="Editar" href="' . e(purl('publicidad', ['cliente' => $cl['id']])) . '">' . icono('editar') . '</a>'
+            . '<form method="post" class="en-linea">' . campo_csrf() . '<input type="hidden" name="accion" value="eliminar_cliente"><input type="hidden" name="id" value="' . (int) $cl['id'] . '">'
+            . '<button class="btn-icono" title="Eliminar" data-confirmar="borrar">' . icono('borrar') . '</button></form></td></tr>';
     }
-    $html .= '</ul></section>';
+    $html .= '</tbody></table></div>' . ($clientes ? '' : '<div class="vacio"><strong>Todavía no hay clientes</strong></div>') . '</section>';
 
     $cliente = '<form method="post" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="cliente"><input type="hidden" name="id" value="' . (int) $c['id'] . '"><div class="campos">';
     foreach (['nombre' => 'Nombre del cliente', 'contacto' => 'Persona de contacto', 'correo' => 'Correo', 'telefono' => 'Teléfono'] as $campo => $texto) {
