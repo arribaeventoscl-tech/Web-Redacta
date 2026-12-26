@@ -1,5 +1,7 @@
 # Web-Redacta
 
+Manejador de contenido en PHP y MySQL. Instalación y uso en [LEEME.md](LEEME.md).
+
 ## Publicación automática
 
 Cada `push` a `main` sube los cambios al hosting por FTPS (`.github/workflows/deploy.yml`).

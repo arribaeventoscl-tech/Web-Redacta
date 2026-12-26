@@ -1,0 +1,23 @@
+/* Páginas de instalación, rescate y mensajes */
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#171a26;font:15px/1.55 system-ui,"Segoe UI",Roboto,Arial,sans-serif;padding:24px 14px}
+.caja{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e3e5ee;border-radius:20px;padding:28px;box-shadow:0 8px 28px rgba(20,24,60,.07)}
+h1{margin:0 0 16px;font-size:24px}h2{font-size:18px}h3{font-size:15px;margin-bottom:4px}
+fieldset{border:1px solid #e3e5ee;border-radius:14px;margin:0 0 16px;padding:14px 16px}
+legend{font-weight:600;padding:0 6px}
+label{display:block;margin:8px 0;font-weight:500}
+input:not([type=checkbox]),select{display:block;width:100%;margin-top:4px;padding:8px 11px;border:1px solid #cdd0dc;border-radius:10px;font:inherit;font-weight:400;background:#fff}
+.casilla{font-weight:400}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 14px}
+.boton{display:inline-block;margin:8px 0;padding:9px 20px;border:0;border-radius:999px;background:#4f46e5;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.boton:disabled{opacity:.5;cursor:not-allowed}
+.boton.rojo{background:#c81e14}.boton.gris{background:#6e6e7a}
+.error,.ok{padding:10px 14px;border-radius:12px}
+.error{background:#ffe9e7;color:#a3170e}.ok{background:#e5f7ea;color:#146c2e}
+details{border:1px solid #e3e5ee;border-radius:14px;padding:10px 16px;margin:0 0 12px}
+summary{cursor:pointer;font-weight:600}
+li.si::marker{content:"✔  ";color:#157a31}li.no::marker{content:"✖  ";color:#c81e14}
+code{background:#eef0f7;border-radius:6px;padding:1px 6px;word-break:break-all}
+code.grande{font-size:18px}
+dt{font-weight:600;margin-top:10px}dd{margin:4px 0 0}
+a{color:#4f46e5}a.boton{color:#fff}

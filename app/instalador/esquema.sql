@@ -1,0 +1,198 @@
+CREATE TABLE IF NOT EXISTS {usuarios} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(120) NOT NULL,
+  correo VARCHAR(190) NOT NULL UNIQUE,
+  clave_hash VARCHAR(255) NOT NULL,
+  rol ENUM('administrador','publicador') NOT NULL DEFAULT 'publicador',
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  ultimo_ingreso DATETIME NULL,
+  creado DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {intentos} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  clave CHAR(64) NOT NULL,
+  momento DATETIME NOT NULL,
+  KEY (clave, momento)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {tokens} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expira DATETIME NOT NULL,
+  KEY (token_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {ajustes} (
+  nombre VARCHAR(80) PRIMARY KEY,
+  valor MEDIUMTEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {actividad} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT UNSIGNED NULL,
+  accion VARCHAR(80) NOT NULL,
+  detalle VARCHAR(255) NOT NULL DEFAULT '',
+  ip VARCHAR(45) NOT NULL,
+  creado DATETIME NOT NULL,
+  KEY (creado)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {medios} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tipo ENUM('imagen','video','archivo') NOT NULL,
+  nombre VARCHAR(190) NOT NULL,
+  ruta VARCHAR(190) NOT NULL,
+  variantes TEXT NOT NULL,
+  mime VARCHAR(100) NOT NULL,
+  peso INT UNSIGNED NOT NULL DEFAULT 0,
+  ancho INT UNSIGNED NOT NULL DEFAULT 0,
+  alto INT UNSIGNED NOT NULL DEFAULT 0,
+  alt VARCHAR(190) NOT NULL DEFAULT '',
+  usuario_id INT UNSIGNED NULL,
+  creado DATETIME NOT NULL,
+  KEY (tipo, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {categorias} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  padre_id INT UNSIGNED NULL,
+  nombre VARCHAR(120) NOT NULL,
+  slug VARCHAR(150) NOT NULL UNIQUE,
+  descripcion VARCHAR(300) NOT NULL DEFAULT '',
+  orden INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {publicaciones} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tipo ENUM('noticia','pagina') NOT NULL DEFAULT 'noticia',
+  titulo VARCHAR(250) NOT NULL,
+  slug VARCHAR(180) NOT NULL UNIQUE,
+  bajada VARCHAR(500) NOT NULL DEFAULT '',
+  contenido MEDIUMTEXT NOT NULL,
+  imagen_id INT UNSIGNED NULL,
+  estado ENUM('borrador','publicada') NOT NULL DEFAULT 'borrador',
+  fecha_publicacion DATETIME NOT NULL,
+  destacada TINYINT(1) NOT NULL DEFAULT 0,
+  autor_id INT UNSIGNED NULL,
+  etiquetas VARCHAR(400) NOT NULL DEFAULT '',
+  lecturas INT UNSIGNED NOT NULL DEFAULT 0,
+  creado DATETIME NOT NULL,
+  actualizado DATETIME NOT NULL,
+  KEY portada (tipo, estado, fecha_publicacion),
+  KEY leidas (tipo, estado, lecturas),
+  KEY (autor_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {publicacion_categoria} (
+  publicacion_id INT UNSIGNED NOT NULL,
+  categoria_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (publicacion_id, categoria_id),
+  KEY (categoria_id, publicacion_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {menus} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(120) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {menu_elementos} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  menu_id INT UNSIGNED NOT NULL,
+  tipo ENUM('inicio','categoria','pagina','publicacion','enlace') NOT NULL,
+  referencia_id INT UNSIGNED NULL,
+  titulo VARCHAR(150) NOT NULL DEFAULT '',
+  url VARCHAR(500) NOT NULL DEFAULT '',
+  nueva_pestana TINYINT(1) NOT NULL DEFAULT 0,
+  nivel TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  orden INT NOT NULL DEFAULT 0,
+  KEY (menu_id, orden)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {bloques} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  zona VARCHAR(40) NOT NULL,
+  tipo VARCHAR(30) NOT NULL,
+  titulo VARCHAR(150) NOT NULL DEFAULT '',
+  config TEXT NOT NULL,
+  orden INT NOT NULL DEFAULT 0,
+  KEY (zona, orden)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {clientes} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(150) NOT NULL,
+  contacto VARCHAR(150) NOT NULL DEFAULT '',
+  correo VARCHAR(190) NOT NULL DEFAULT '',
+  telefono VARCHAR(40) NOT NULL DEFAULT '',
+  creado DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {banners} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  cliente_id INT UNSIGNED NOT NULL,
+  nombre VARCHAR(150) NOT NULL,
+  tipo ENUM('imagen','html') NOT NULL DEFAULT 'imagen',
+  medio_id INT UNSIGNED NULL,
+  html TEXT NOT NULL,
+  enlace VARCHAR(500) NOT NULL DEFAULT '',
+  valor INT UNSIGNED NOT NULL DEFAULT 0,
+  desde DATE NULL,
+  hasta DATE NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  creado DATETIME NOT NULL,
+  KEY (cliente_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {banner_estadisticas} (
+  banner_id INT UNSIGNED NOT NULL,
+  dia DATE NOT NULL,
+  vistas INT UNSIGNED NOT NULL DEFAULT 0,
+  clics INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (banner_id, dia),
+  KEY (dia)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {listas} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(80) NOT NULL UNIQUE,
+  descripcion VARCHAR(300) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {suscriptores} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  correo VARCHAR(190) NOT NULL,
+  nombre VARCHAR(120) NOT NULL DEFAULT '',
+  para_que VARCHAR(80) NOT NULL,
+  estado ENUM('pendiente','activo','baja') NOT NULL DEFAULT 'pendiente',
+  token CHAR(40) NOT NULL,
+  creado DATETIME NOT NULL,
+  confirmado DATETIME NULL,
+  baja DATETIME NULL,
+  UNIQUE KEY (correo, para_que),
+  KEY (para_que, estado),
+  KEY (token)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {boletines} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  asunto VARCHAR(200) NOT NULL,
+  contenido MEDIUMTEXT NOT NULL,
+  para_que VARCHAR(80) NOT NULL,
+  estado ENUM('borrador','enviando','enviado') NOT NULL DEFAULT 'borrador',
+  creado DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS {cola_correos} (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  boletin_id INT UNSIGNED NOT NULL,
+  suscriptor_id INT UNSIGNED NOT NULL,
+  estado ENUM('pendiente','enviado','error') NOT NULL DEFAULT 'pendiente',
+  intentos TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  error VARCHAR(255) NOT NULL DEFAULT '',
+  enviado_en DATETIME NULL,
+  UNIQUE KEY (boletin_id, suscriptor_id),
+  KEY (estado, id),
+  KEY (enviado_en)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,0 +1,10 @@
+/* Plantilla Diario */
+:root { --primario: #b91c1c; --secundario: #111827; --radio: 4px; --fuente-titulos: Georgia, "Times New Roman", serif; }
+.mancheta { text-align: center; padding-top: 22px; padding-bottom: 14px; }
+.mancheta .marca { font-size: 46px; }
+.mancheta p { margin: 4px 0 0; color: var(--texto-2); font-style: italic; }
+.barra { border-top: 3px solid var(--secundario); border-bottom: 1px solid var(--borde); }
+.zona-cabecera .menu > ul { justify-content: center; }
+.zona-cabecera .menu a { text-transform: uppercase; font-size: 13px; letter-spacing: .04em; }
+.tarjeta.principal { border-bottom: 1px solid var(--borde); padding-bottom: 20px; }
+@media (max-width: 900px) { .mancheta .marca { font-size: 32px; } .zona-cabecera .menu > ul { justify-content: flex-start; } }

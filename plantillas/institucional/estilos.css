@@ -1,0 +1,10 @@
+/* Plantilla Institucional */
+:root { --primario: #0f766e; --secundario: #134e4a; --radio: 8px; }
+.cabecera { border-top: 6px solid var(--primario); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.fila-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding-top: 14px; padding-bottom: 12px; }
+.bienvenida { background: linear-gradient(115deg, var(--secundario), var(--primario)); color: #fff; padding: 54px 0; }
+.bienvenida h1 { font-size: 40px; margin: 0; }
+.bienvenida p { font-size: 19px; margin: 8px 0 0; opacity: .9; }
+.tarjeta.principal { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; align-items: center; border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px; }
+.tarjeta.principal h2 { font-size: 26px; }
+@media (max-width: 900px) { .tarjeta.principal { grid-template-columns: 1fr; } .bienvenida { padding: 30px 0; } .bienvenida h1 { font-size: 27px; } }

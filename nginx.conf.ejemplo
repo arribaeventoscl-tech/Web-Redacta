@@ -1,0 +1,24 @@
+# Ejemplo para Nginx. Cambia /sitio por la carpeta donde está instalado
+# (si va en la raíz del dominio, quita "/sitio" en todas partes).
+
+location ~ ^/sitio/(app|config|almacen|pruebas)(/|$) { deny all; }
+location ~ /\.(?!well-known/) { deny all; }
+location ~* ^/sitio/medios/.*\.(php\d?|phtml|phar|html?|svg)$ { deny all; }
+
+location /sitio/ {
+    # Archivos reales directo; lo demás al sistema
+    try_files $uri /sitio/index.php$is_args$args;
+}
+
+location ~ ^/sitio/(index|rescate)\.php$ {
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    fastcgi_param WR_REESCRITURA 1;
+    fastcgi_pass unix:/run/php/php-fpm.sock;   # ajusta según tu servidor
+    client_max_body_size 70m;
+}
+
+location = /sitio/rescate { rewrite ^ /sitio/rescate.php last; }
+
+# Cualquier otro .php pasa al sistema, que responde "no encontrado"
+location ~ ^/sitio/.*\.php$ { rewrite ^ /sitio/index.php last; }

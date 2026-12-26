@@ -1,0 +1,16 @@
+/* Plantilla Revista */
+:root { --primario: #db2777; --secundario: #18181b; --fondo: #fafafa; --radio: 16px; }
+.cabecera { background: var(--secundario); color: #fff; }
+.fila-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding-top: 14px; padding-bottom: 10px; }
+.cabecera .menu li ul { color: var(--texto); }
+.tarjeta.principal { position: relative; min-height: 300px; border-radius: var(--radio); overflow: hidden; background: var(--secundario); color: #fff; }
+.tarjeta.principal .tarjeta-imagen img { aspect-ratio: 21 / 9; min-height: 300px; border-radius: 0; opacity: .75; }
+.tarjeta.principal .tarjeta-texto { position: absolute; inset: auto 0 0 0; padding: 26px; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+.tarjeta.principal p, .tarjeta.principal time { color: #e4e4e7; }
+.tarjeta.principal h2 a:hover { color: #fff; text-decoration: underline; }
+.es-portada .lateral { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.es-portada .lateral .zona { display: contents; }
+.rejilla-noticias .tarjeta { background: var(--superficie); border-radius: var(--radio); box-shadow: 0 6px 22px rgba(0,0,0,.07); overflow: hidden; }
+.rejilla-noticias .tarjeta-imagen img { border-radius: 0; }
+.rejilla-noticias .tarjeta-texto { padding: 0 16px 14px; }
+@media (max-width: 900px) { .tarjeta.principal .tarjeta-texto { position: static; } .tarjeta.principal .tarjeta-imagen img { min-height: 200px; } }

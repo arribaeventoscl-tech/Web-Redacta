@@ -1,4 +1,44 @@
+# Web Redacta
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
 # El archivo de control del despliegue no debe ser visible desde la web
 <Files ".ftp-deploy-sync-state.json">
     Require all denied
 </Files>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule .* - [E=WR_REESCRITURA:1]
+
+    # Carpetas internas y archivos ocultos (.well-known se usa para los certificados)
+    RewriteRule ^(app|config|almacen|pruebas)(/|$) - [F,L]
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    RewriteRule ^rescate/?$ rescate.php [L]
+    RewriteRule ^(index|rescate)\.php$ - [L]
+
+    # Archivos reales (estilos, imágenes...) se entregan directo; otros .php pasan al sistema
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{REQUEST_URI} !\.(php|sql|md|log)$ [NC]
+    RewriteRule ^ - [L]
+
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json application/xml application/rss+xml image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 30 days"
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType text/javascript "access plus 30 days"
+    ExpiresByType image/webp "access plus 6 months"
+    ExpiresByType image/jpeg "access plus 6 months"
+    ExpiresByType image/png "access plus 6 months"
+    ExpiresByType image/gif "access plus 6 months"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType video/mp4 "access plus 6 months"
+</IfModule>

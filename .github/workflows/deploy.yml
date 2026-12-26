@@ -49,3 +49,6 @@ jobs:
             **/*.phpproj
             **/*.phpproj.user
             README.md
+            LEEME.md
+            nginx.conf.ejemplo
+            pruebas/**
