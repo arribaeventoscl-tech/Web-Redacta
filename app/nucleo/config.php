@@ -56,7 +56,7 @@ final class Ajustes
 
     private const DEFECTO = [
         'nombre_sitio' => 'Mi sitio', 'lema' => '', 'url_sitio' => '', 'plantilla' => 'diario',
-        'logo' => '', 'logo_alto' => '64', 'logo_alto_movil' => '44', 'texto_pie' => '', 'color_primario' => '', 'color_secundario' => '', 'fuente' => '',
+        'logo' => '', 'logo_alto' => '64', 'logo_alto_movil' => '44', 'texto_pie' => '', 'color_primario' => '', 'color_secundario' => '', 'color_cabecera' => '', 'fuente' => '',
         'por_pagina' => '12', 'imagen_ancho' => '1200', 'imagen_calidad' => '82', 'video_mb' => '50', 'archivo_mb' => '15',
         'mantenimiento' => '0', 'facebook' => '', 'instagram' => '', 'x' => '', 'youtube' => '',
         'correo_modo' => 'archivo', 'smtp_servidor' => '', 'smtp_puerto' => '587', 'smtp_usuario' => '', 'smtp_clave' => '',

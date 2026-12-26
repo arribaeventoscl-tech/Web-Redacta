@@ -98,7 +98,7 @@ function sitio_mostrar(array $pagina): void
     $logo = Ajustes::obtener('logo') ? BD::fila('SELECT * FROM {medios} WHERE id = ?', [(int) Ajustes::obtener('logo')]) : null;
 
     $variables = [];
-    foreach (['color_primario' => '--primario', 'color_secundario' => '--secundario'] as $ajuste => $variable) {
+    foreach (['color_primario' => '--primario', 'color_secundario' => '--secundario', 'color_cabecera' => '--cabecera'] as $ajuste => $variable) {
         if (preg_match('/^#[0-9a-f]{6}$/i', Ajustes::obtener($ajuste))) {
             $variables[] = "$variable: " . Ajustes::obtener($ajuste);
         }
@@ -155,7 +155,7 @@ function sitio_mostrar(array $pagina): void
 <?php endif; ?>
 <script src="<?= e(recurso('recursos/sitio.js')) ?>" defer data-contar="<?= e(url('contar')) ?>" data-publicacion="<?= (int) $pagina['publicacion'] ?>"></script>
 </head>
-<body class="plantilla-<?= e($plantilla) ?><?= $pagina['portada'] ? ' es-portada' : '' ?>">
+<body class="plantilla-<?= e($plantilla) ?><?= $pagina['portada'] ? ' es-portada' : '' ?><?= Ajustes::obtener('color_cabecera') !== '' ? ' cabecera-color' : '' ?>">
 <a class="saltar" href="#principal">Saltar al contenido</a>
 <?php require WR_RAIZ . "/plantillas/$plantilla/plantilla.php"; ?>
 </body>

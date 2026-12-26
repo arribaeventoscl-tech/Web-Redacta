@@ -30,6 +30,13 @@ h1, h2, h3 { font-family: var(--fuente-titulos); line-height: 1.22; margin: 0 0 
 /* El banner de la cabecera no la agranda aunque la imagen sea alta */
 .zona-junto_logo .banner img { max-height: 120px; width: auto; margin: 0 auto; }
 
+/* Color propio de la cabecera (para logos claros). La barra del menú de Diario queda como estaba */
+body.cabecera-color .cabecera { background: var(--cabecera); color: #fff; }
+body.cabecera-color .mancheta p { color: inherit; }
+body.cabecera-color .barra { background: var(--fondo); color: var(--texto); }
+body.cabecera-color .zona-cabecera .menu li ul { color: var(--texto); }
+body.cabecera-color:not(.plantilla-diario) .zona-cabecera .menu a:hover { color: inherit; opacity: .75; }
+
 /* Grupos de noticias */
 .grupo-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 3px solid var(--primario); margin-bottom: 14px; }
 .grupo-cabeza h2 { font-size: 21px; margin: 0; padding: 4px 14px; background: var(--primario); color: #fff; text-transform: uppercase; letter-spacing: .03em; }

@@ -39,7 +39,7 @@ function panel_diseno(array $partes): void
         $plantillas .= '<label class="plantilla-opcion"><input type="radio" name="plantilla" value="' . e($clave) . '"' . (Ajustes::obtener('plantilla') === $clave ? ' checked' : '') . '>'
             . '<span><strong>' . e($info['nombre'] ?? $clave) . '</strong><small>' . e($info['descripcion'] ?? '') . '</small></span></label>';
     }
-    $color = fn (string $n, string $defecto) => '<div class="campo c-3"><label>' . ($n === 'color_primario' ? 'Color principal' : 'Color del pie') . '</label>'
+    $color = fn (string $n, string $defecto) => '<div class="campo c-3"><label>' . ['color_primario' => 'Color principal', 'color_secundario' => 'Color del pie', 'color_cabecera' => 'Color de la cabecera'][$n] . '</label>'
         . '<input class="control" type="color" name="' . $n . '" value="' . e(Ajustes::obtener($n) ?: $defecto) . '">'
         . '<label class="casilla"><input type="checkbox" name="usar_' . $n . '" value="1"' . (Ajustes::obtener($n) ? ' checked' : '') . '> Usar este color</label></div>';
     $logo = Ajustes::obtener('logo') ? BD::fila('SELECT * FROM {medios} WHERE id = ?', [(int) Ajustes::obtener('logo')]) : null;
@@ -48,8 +48,8 @@ function panel_diseno(array $partes): void
     $svg = Ajustes::obtener('logo_svg');
 
     $html = '<form class="tarjeta" method="post" enctype="multipart/form-data">' . campo_csrf() . '<input type="hidden" name="accion" value="apariencia"><div class="tarjeta-titulo"><h2>Plantilla y apariencia</h2></div>'
-        . '<div class="plantillas">' . $plantillas . '</div><div class="campos">' . $color('color_primario', '#1d4ed8') . $color('color_secundario', '#111827')
-        . '<div class="campo c-3"><label>Letra de los títulos</label><select class="control" name="fuente">' . opciones_select(['' => 'La de la plantilla', 'serif' => 'Clásica (con serifa)', 'sans' => 'Moderna', 'redonda' => 'Amigable'], Ajustes::obtener('fuente')) . '</select></div>'
+        . '<div class="plantillas">' . $plantillas . '</div><div class="campos">' . $color('color_primario', '#1d4ed8') . $color('color_secundario', '#111827') . $color('color_cabecera', '#a32cec')
+        .'<div class="campo c-3"><label>Letra de los títulos</label><select class="control" name="fuente">' . opciones_select(['' => 'La de la plantilla', 'serif' => 'Clásica (con serifa)', 'sans' => 'Moderna', 'redonda' => 'Amigable'], Ajustes::obtener('fuente')) . '</select></div>'
         . '<div class="campo c-3"><label>Logo</label><input type="hidden" name="logo" id="imagen_id" value="' . e(Ajustes::obtener('logo')) . '"><div id="vista-portada">' . ($logo ? '<img src="' . e(Medios::direccion($logo, 'miniatura')) . '" alt="">' : '') . '</div>'
         . '<div class="fila"><button type="button" class="btn btn-blanco btn-s" data-portada>Elegir</button><button type="button" class="btn btn-blanco btn-s" data-quitar-portada>Quitar</button></div></div>'
         . '<div class="campo c-6"><label>Logo en SVG (nítido en cualquier pantalla)</label>'
@@ -108,7 +108,7 @@ function diseno_guardar(): never
         if (is_file(WR_RAIZ . "/plantillas/$plantilla/plantilla.php")) {
             $valores['plantilla'] = $plantilla;
         }
-        foreach (['color_primario', 'color_secundario'] as $c) {
+        foreach (['color_primario', 'color_secundario', 'color_cabecera'] as $c) {
             $valores[$c] = post("usar_$c") === '1' && preg_match('/^#[0-9a-f]{6}$/i', post($c)) ? post($c) : '';
         }
         $valores['logo_alto'] = (string) max(30, min(200, (int) post('logo_alto') ?: 64));
