@@ -34,22 +34,22 @@ function panel_menus(array $partes): void
             }
             Cache::limpiar();
             registrar_actividad('Menú guardado', post('nombre'));
-            volver("menus/$id", 'Menú guardado.');
+            volver('menus', 'Menú guardado.');
         }
         volver('menus', 'Escribe un nombre para el menú.', 'error');
     }
 
     $menus = BD::filas('SELECT * FROM {menus} ORDER BY id');
-    $id = (int) ($partes[0] ?? ($menus[0]['id'] ?? 0));
+    $id = (int) ($partes[0] ?? 0);
     $actual = array_column($menus, null, 'id')[$id] ?? null;
 
-    $html = '<div class="rejilla"><section class="tarjeta col-4"><div class="tarjeta-titulo"><h2>Menús</h2></div><ul class="lista">';
+    $html = '<section class="tarjeta"><ul class="lista">';
     foreach ($menus as $m) {
-        $html .= '<li><div><a href="' . e(purl('menus/' . $m['id'])) . '">' . ($m['id'] == $id ? '<strong>' . e($m['nombre']) . '</strong>' : e($m['nombre'])) . '</a></div></li>';
+        $html .= '<li><div><a href="' . e(purl('menus/' . $m['id'])) . '">' . e($m['nombre']) . '</a></div><a class="btn-icono" title="Editar" href="' . e(purl('menus/' . $m['id'])) . '">' . icono('editar') . '</a></li>';
     }
-    $html .= '</ul><form method="post" action="' . e(purl('menus')) . '" class="fila">' . campo_csrf() . '<input type="hidden" name="accion" value="crear">'
-        . '<input class="control" name="nombre" placeholder="Nombre del menú nuevo" required><button class="btn">' . icono('mas') . 'Crear</button></form>'
-        . '<p class="nota">Para mostrar un menú en el sitio, agrégalo como bloque en <a href="' . e(purl('diseno')) . '">Diseño</a>.</p></section>';
+    $html .= '</ul><p class="nota">Para mostrar un menú en el sitio, agrégalo como bloque en <a href="' . e(purl('diseno')) . '">Diseño</a>.</p></section>';
+    $html .= modal('modal-menu-nuevo', 'Nuevo menú', '<form method="post" action="' . e(purl('menus')) . '" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="crear">'
+        . '<div class="campo"><label>Nombre del menú</label><input class="control" name="nombre" required></div>' . modal_botones('Crear') . '</form>');
 
     if ($actual) {
         $elementos = array_map(fn ($el) => [
@@ -65,7 +65,7 @@ function panel_menus(array $partes): void
             'pagina' => BD::filas("SELECT id, titulo AS nombre FROM {publicaciones} WHERE tipo = 'pagina' AND estado = 'publicada' ORDER BY titulo"),
             'publicacion' => BD::filas("SELECT id, titulo AS nombre FROM {publicaciones} WHERE tipo = 'noticia' AND estado = 'publicada' ORDER BY fecha_publicacion DESC LIMIT 100"),
         ];
-        $html .= '<section class="tarjeta col-8"><form method="post" action="' . e(purl('menus')) . '" data-menu-editor data-elementos="' . datos_json($elementos) . '" data-opciones="' . datos_json($opciones) . '">'
+        $editor = '<form method="post" action="' . e(purl('menus')) . '" data-menu-editor data-elementos="' . datos_json($elementos) . '" data-opciones="' . datos_json($opciones) . '">'
             . campo_csrf() . '<input type="hidden" name="accion" value="guardar"><input type="hidden" name="id" value="' . $id . '"><input type="hidden" name="elementos">'
             . '<div class="campo"><label>Nombre</label><input class="control" name="nombre" value="' . e($actual['nombre']) . '" required></div>'
             . '<p class="nota">Arrastra para ordenar. Usa → y ← para crear submenús.</p><ul class="ordenable" data-lista></ul>'
@@ -73,7 +73,8 @@ function panel_menus(array $partes): void
             . '<button type="button" class="btn btn-blanco" data-agregar>' . icono('mas') . 'Agregar elemento</button></div>'
             . '<div class="barra-guardar"><button class="btn">Guardar menú</button></div></form>'
             . '<form method="post" action="' . e(purl('menus')) . '">' . campo_csrf() . '<input type="hidden" name="accion" value="eliminar"><input type="hidden" name="id" value="' . $id . '">'
-            . '<button class="btn btn-blanco btn-s" data-confirmar="borrar">Eliminar este menú</button></form></section>';
+            . '<button class="btn btn-blanco btn-s" data-confirmar="borrar">Eliminar este menú</button></form>';
+        $html .= modal('modal-menu', 'Editar menú', $editor, purl('menus'), 'dialogo-xl');
     }
-    panel_vista('Menús', $html . '</div>', 'menus');
+    panel_vista('Menús', $html, 'menus', ['acciones' => boton_modal('modal-menu-nuevo', 'Nuevo menú')]);
 }

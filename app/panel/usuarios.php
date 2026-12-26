@@ -44,7 +44,7 @@ function panel_usuarios(array $partes): void
     }
 
     $actual = BD::fila('SELECT * FROM {usuarios} WHERE id = ?', [(int) ($partes[0] ?? 0)]) ?? ['id' => 0, 'nombre' => '', 'correo' => '', 'rol' => 'publicador', 'activo' => 1];
-    $html = '<div class="rejilla"><section class="tarjeta col-8"><div class="tabla-contenedor"><table class="tabla"><thead><tr><th class="fija">Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último ingreso</th><th></th></tr></thead><tbody>';
+    $html = '<section class="tarjeta"><div class="tabla-contenedor"><table class="tabla"><thead><tr><th class="fija">Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Último ingreso</th><th></th></tr></thead><tbody>';
     foreach (BD::filas('SELECT * FROM {usuarios} ORDER BY nombre') as $u) {
         $html .= '<tr><td class="fija"><a href="' . e(purl('usuarios/' . $u['id'])) . '">' . e($u['nombre']) . '</a></td><td>' . e($u['correo']) . '</td><td>' . ucfirst($u['rol']) . '</td>'
             . '<td><span class="etiqueta ' . ($u['activo'] ? 'e-verde">Activo' : 'e-rojo">Inactivo') . '</span></td><td>' . (fecha($u['ultimo_ingreso']) ?: 'Nunca') . '</td><td class="celda-acciones">'
@@ -55,14 +55,16 @@ function panel_usuarios(array $partes): void
         }
         $html .= '</td></tr>';
     }
-    $html .= '</tbody></table></div></section><form class="tarjeta col-4" method="post" action="' . e(purl('usuarios')) . '" data-validar>' . campo_csrf()
-        . '<div class="tarjeta-titulo"><h2>' . ($actual['id'] ? 'Editar usuario' : 'Nuevo usuario') . '</h2></div><input type="hidden" name="id" value="' . (int) $actual['id'] . '">'
-        . '<div class="campo"><label>Nombre</label><input class="control" name="nombre" required value="' . e($actual['nombre']) . '"></div>'
-        . '<div class="campo"><label>Correo</label><input class="control" type="email" name="correo" required value="' . e($actual['correo']) . '"></div>'
-        . '<div class="campo"><label>Contraseña' . ($actual['id'] ? ' (vacía: no cambia)' : '') . '</label><input class="control" type="password" name="clave" minlength="10" autocomplete="new-password"' . ($actual['id'] ? '' : ' required') . '></div>'
-        . '<div class="campo"><label>Rol</label><select class="control" name="rol">' . opciones_select(['publicador' => 'Publicador: noticias y medios', 'administrador' => 'Administrador: todo'], $actual['rol']) . '</select></div>'
-        . '<label class="interruptor"><input type="checkbox" role="switch" name="activo" value="1"' . ($actual['activo'] ? ' checked' : '') . '>Activo</label>'
-        . '<div class="fila"><button class="btn">Guardar</button>' . ($actual['id'] ? '<a class="btn btn-blanco" href="' . e(purl('usuarios')) . '">Cancelar</a>' : '') . '</div></form></div>';
+    $html .= '</tbody></table></div></section>';
 
-    panel_vista('Usuarios', $html, 'usuarios');
+    $formulario = '<form method="post" action="' . e(purl('usuarios')) . '" data-validar>' . campo_csrf() . '<input type="hidden" name="id" value="' . (int) $actual['id'] . '"><div class="campos">'
+        . '<div class="campo c-6"><label>Nombre</label><input class="control" name="nombre" required value="' . e($actual['nombre']) . '"></div>'
+        . '<div class="campo c-6"><label>Correo</label><input class="control" type="email" name="correo" required value="' . e($actual['correo']) . '"></div>'
+        . '<div class="campo c-6"><label>Contraseña' . ($actual['id'] ? ' (vacía: no cambia)' : '') . '</label><input class="control" type="password" name="clave" minlength="10" autocomplete="new-password"' . ($actual['id'] ? '' : ' required') . '></div>'
+        . '<div class="campo c-6"><label>Rol</label><select class="control" name="rol">' . opciones_select(['publicador' => 'Publicador: noticias y medios', 'administrador' => 'Administrador: todo'], $actual['rol']) . '</select></div>'
+        . '<div class="campo c-12"><label class="interruptor"><input type="checkbox" role="switch" name="activo" value="1"' . ($actual['activo'] ? ' checked' : '') . '>Activo</label></div></div>'
+        . modal_botones() . '</form>';
+    $html .= modal('modal-usuario', $actual['id'] ? 'Editar usuario' : 'Nuevo usuario', $formulario, $actual['id'] ? purl('usuarios') : '');
+
+    panel_vista('Usuarios', $html, 'usuarios', ['acciones' => boton_modal('modal-usuario', 'Nuevo usuario')]);
 }

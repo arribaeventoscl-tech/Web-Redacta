@@ -69,10 +69,10 @@ function panel_medios(array $partes): void
     [$filas, $total] = medios_filtrar($tipo, $buscar, $pagina, 24);
     $espacio = (int) BD::valor('SELECT COALESCE(SUM(peso), 0) FROM {medios}');
 
-    $html = '<section class="tarjeta"><div class="zona-subir" data-subir-medios><input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,.pdf,.docx,.xlsx,.pptx,.mp3">'
+    $subida = '<div class="zona-subir" data-subir-medios><input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,.pdf,.docx,.xlsx,.pptx,.mp3">'
         . icono('subir', 'icono-l') . '<p><strong>Arrastra archivos aquí o haz clic para elegirlos</strong><br><small>Las imágenes se reducen a ' . numero(Ajustes::obtener('imagen_ancho')) . ' px de ancho y se optimizan. '
-        . 'Videos MP4/WebM hasta ' . (int) Ajustes::obtener('video_mb') . ' MB. El hosting admite hasta ' . e(ini_get('upload_max_filesize')) . ' por archivo.</small></p></div>'
-        . '<form class="filtros" method="get" action="' . e(purl('medios')) . '">' . (url_limpias() ? '' : '<input type="hidden" name="ruta" value="' . e(Config::obtener('panel') . '/medios') . '">')
+        . 'Videos MP4/WebM hasta ' . (int) Ajustes::obtener('video_mb') . ' MB. El hosting admite hasta ' . e(ini_get('upload_max_filesize')) . ' por archivo.</small></p></div>';
+    $html = '<section class="tarjeta"><form class="filtros" method="get" action="' . e(purl('medios')) . '">' . (url_limpias() ? '' : '<input type="hidden" name="ruta" value="' . e(Config::obtener('panel') . '/medios') . '">')
         . '<input class="control buscador" name="q" placeholder="Buscar" value="' . e($buscar) . '"><select class="control" name="tipo">'
         . opciones_select(['' => 'Todo', 'imagen' => 'Imágenes', 'video' => 'Videos', 'archivo' => 'Archivos'], $tipo) . '</select><button class="btn btn-blanco">Buscar</button>'
         . '<span class="nota">Espacio usado: ' . peso_archivo($espacio) . '</span></form><div class="galeria-medios">';
@@ -88,5 +88,6 @@ function panel_medios(array $partes): void
     }
     $html .= '</div>' . ($filas ? '' : '<div class="vacio"><strong>No hay archivos</strong></div>') . paginacion('medios', ['q' => $buscar, 'tipo' => $tipo], $pagina, $total, 24) . '</section>';
 
-    panel_vista('Medios', $html, 'medios');
+    $html .= modal('modal-subir', 'Subir archivos', $subida);
+    panel_vista('Medios', $html, 'medios', ['acciones' => boton_modal('modal-subir', 'Subir archivos')]);
 }

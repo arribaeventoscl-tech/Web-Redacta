@@ -42,15 +42,7 @@ function panel_categorias(array $partes): void
         }
     }
 
-    $html = '<div class="rejilla"><form class="tarjeta col-4" method="post" action="' . e(purl('categorias')) . '" data-validar>' . campo_csrf()
-        . '<div class="tarjeta-titulo"><h2>' . ($actual['id'] ? 'Editar categoría' : 'Nueva categoría') . '</h2></div><input type="hidden" name="id" value="' . (int) $actual['id'] . '">'
-        . '<div class="campo"><label>Nombre</label><input class="control" name="nombre" required value="' . e($actual['nombre']) . '"></div>'
-        . '<div class="campo"><label>Dentro de</label><select class="control" name="padre_id">' . opciones_select($padres, (int) $actual['padre_id']) . '</select></div>'
-        . '<div class="campo"><label>Descripción</label><textarea class="control" name="descripcion" rows="2">' . e($actual['descripcion']) . '</textarea></div>'
-        . '<div class="campo"><label>Orden</label><input class="control" type="number" name="orden" value="' . (int) $actual['orden'] . '"></div>'
-        . '<div class="campo"><label>Dirección (opcional)</label><input class="control" name="slug" value="' . e($actual['slug']) . '"></div>'
-        . '<div class="fila"><button class="btn">Guardar</button>' . ($actual['id'] ? '<a class="btn btn-blanco" href="' . e(purl('categorias')) . '">Cancelar</a>' : '') . '</div></form>'
-        . '<section class="tarjeta col-8"><div class="tabla-contenedor"><table class="tabla"><thead><tr><th class="fija">Categoría</th><th>Dirección</th><th class="num">Publicaciones</th><th></th></tr></thead><tbody>';
+    $html = '<section class="tarjeta"><div class="tabla-contenedor"><table class="tabla"><thead><tr><th class="fija">Categoría</th><th>Dirección</th><th class="num">Publicaciones</th><th></th></tr></thead><tbody>';
     $totales = array_column(BD::filas('SELECT categoria_id, COUNT(*) AS n FROM {publicacion_categoria} GROUP BY categoria_id'), 'n', 'categoria_id');
     foreach ($todas as $c) {
         $html .= '<tr><td class="fija" style="padding-left:' . (12 + $c['nivel'] * 22) . 'px">' . ($c['nivel'] ? '└ ' : '') . e($c['nombre']) . '</td>'
@@ -59,7 +51,16 @@ function panel_categorias(array $partes): void
             . '<form method="post" class="en-linea" action="' . e(purl('categorias')) . '">' . campo_csrf() . '<input type="hidden" name="accion" value="eliminar"><input type="hidden" name="id" value="' . (int) $c['id'] . '">'
             . '<button class="btn-icono" title="Eliminar" data-confirmar="borrar" data-mensaje="Las publicaciones se conservan; solo pierden esta categoría.">' . icono('borrar') . '</button></form></td></tr>';
     }
-    $html .= '</tbody></table></div>' . ($todas ? '' : '<div class="vacio"><strong>Sin categorías</strong></div>') . '</section></div>';
+    $html .= '</tbody></table></div>' . ($todas ? '' : '<div class="vacio"><strong>Sin categorías</strong></div>') . '</section>';
 
-    panel_vista('Categorías', $html, 'categorias');
+    $formulario = '<form method="post" action="' . e(purl('categorias')) . '" data-validar>' . campo_csrf() . '<input type="hidden" name="id" value="' . (int) $actual['id'] . '"><div class="campos">'
+        . '<div class="campo c-6"><label>Nombre</label><input class="control" name="nombre" required value="' . e($actual['nombre']) . '"></div>'
+        . '<div class="campo c-6"><label>Dentro de</label><select class="control" name="padre_id">' . opciones_select($padres, (int) $actual['padre_id']) . '</select></div>'
+        . '<div class="campo c-12"><label>Descripción</label><textarea class="control" name="descripcion" rows="3">' . e($actual['descripcion']) . '</textarea></div>'
+        . '<div class="campo c-3"><label>Orden</label><input class="control" type="number" name="orden" value="' . (int) $actual['orden'] . '"></div>'
+        . '<div class="campo c-8"><label>Dirección (opcional)</label><input class="control" name="slug" value="' . e($actual['slug']) . '"></div></div>'
+        . modal_botones() . '</form>';
+    $html .= modal('modal-categoria', $actual['id'] ? 'Editar categoría' : 'Nueva categoría', $formulario, $actual['id'] ? purl('categorias') : '');
+
+    panel_vista('Categorías', $html, 'categorias', ['acciones' => boton_modal('modal-categoria', 'Nueva categoría')]);
 }

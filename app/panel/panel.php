@@ -190,6 +190,26 @@ function panel_vista(string $titulo, string $contenido, string $modulo, array $o
 <?php
 }
 
+/* Ventana modal. Con $volver (al editar) se abre sola y al cerrarla regresa al listado. */
+function modal(string $id, string $titulo, string $cuerpo, string $volver = '', string $clase = ''): string
+{
+    return '<dialog class="dialogo dialogo-form ' . $clase . '" id="' . e($id) . '" aria-label="' . e($titulo) . '"' . ($volver !== '' ? ' data-abierto data-volver="' . e($volver) . '"' : '') . '>'
+        . '<div class="dialogo-cabeza"><h2>' . e($titulo) . '</h2><button type="button" class="btn-icono" data-cerrar aria-label="Cerrar">' . icono('x') . '</button></div>'
+        . $cuerpo . '</dialog>';
+}
+
+/* Pie de un formulario en ventana modal */
+function modal_botones(string $texto = 'Guardar'): string
+{
+    return '<div class="dialogo-botones"><button type="button" class="btn btn-blanco" data-cerrar>Cancelar</button><button class="btn">' . e($texto) . '</button></div>';
+}
+
+/* Botón que abre una ventana modal */
+function boton_modal(string $id, string $texto, string $clase = ''): string
+{
+    return '<button type="button" class="btn ' . $clase . '" data-abrir="' . e($id) . '">' . icono('mas') . e($texto) . '</button>';
+}
+
 /* Paginación en el servidor */
 function paginacion(string $ruta, array $filtros, int $pagina, int $total, int $porPagina): string
 {

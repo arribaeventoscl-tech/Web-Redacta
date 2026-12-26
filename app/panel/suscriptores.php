@@ -90,19 +90,22 @@ function panel_suscriptores(array $partes): void
     }
     $html .= '</tbody></table></div>' . ($filas ? '' : '<div class="vacio"><strong>Sin suscriptores</strong></div>') . paginacion('suscriptores', $filtros, $pagina, $total, 25) . '</section>';
 
-    $html .= '<div class="rejilla"><form class="tarjeta col-6" method="post" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="agregar"><div class="tarjeta-titulo"><h2>Agregar a mano</h2></div>'
-        . '<div class="campo"><label>Correo</label><input class="control" type="email" name="correo" required></div><div class="campo"><label>Nombre</label><input class="control" name="nombre"></div>'
-        . '<div class="campo"><label>Para qué</label><select class="control" name="para_que">' . opciones_select($listas, '') . '</select></div><button class="btn">Agregar</button></form>'
-        . '<section class="tarjeta col-6"><div class="tarjeta-titulo"><div><h2>Listas (para qué)</h2><p>Boletín, convocatoria, curso, tema…</p></div></div><ul class="lista">';
+    $html .= '<section class="tarjeta"><div class="tarjeta-titulo"><div><h2>Listas (para qué)</h2><p>Boletín, convocatoria, curso, tema…</p></div>' . boton_modal('modal-lista', 'Nueva lista', 'btn-blanco') . '</div><ul class="lista">';
     $totales = array_column(BD::filas("SELECT para_que, COUNT(*) AS n FROM {suscriptores} WHERE estado = 'activo' GROUP BY para_que"), 'n', 'para_que');
     foreach (BD::filas('SELECT * FROM {listas} ORDER BY nombre') as $l) {
         $html .= '<li><div><strong>' . e($l['nombre']) . '</strong><small>' . numero($totales[$l['nombre']] ?? 0) . ' activos · ' . e($l['descripcion']) . '</small></div>'
             . '<form method="post">' . campo_csrf() . '<input type="hidden" name="accion" value="eliminar_lista"><input type="hidden" name="id" value="' . (int) $l['id'] . '"><button class="btn-icono" data-confirmar="borrar">' . icono('borrar') . '</button></form></li>';
     }
-    $html .= '</ul><form method="post">' . campo_csrf() . '<input type="hidden" name="accion" value="lista"><div class="campo"><input class="control" name="nombre" placeholder="Nombre de la lista nueva" required></div>'
-        . '<div class="campo"><input class="control" name="descripcion" placeholder="Descripción"></div><button class="btn btn-blanco">' . icono('mas') . 'Crear lista</button></form></section></div>';
+    $html .= '</ul></section>';
+
+    $html .= modal('modal-suscriptor', 'Agregar suscriptor', '<form method="post" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="agregar"><div class="campos">'
+        . '<div class="campo c-6"><label>Correo</label><input class="control" type="email" name="correo" required></div><div class="campo c-6"><label>Nombre</label><input class="control" name="nombre"></div>'
+        . '<div class="campo c-12"><label>Para qué</label><select class="control" name="para_que">' . opciones_select($listas, '') . '</select></div></div>' . modal_botones('Agregar') . '</form>');
+    $html .= modal('modal-lista', 'Nueva lista', '<form method="post" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="lista"><div class="campos">'
+        . '<div class="campo c-12"><label>Nombre de la lista</label><input class="control" name="nombre" required></div>'
+        . '<div class="campo c-12"><label>Descripción</label><input class="control" name="descripcion"></div></div>' . modal_botones('Crear lista') . '</form>');
 
     panel_vista('Suscriptores', $html, 'suscriptores', [
-        'acciones' => '<a class="btn btn-blanco" href="' . e(purl('suscriptores/exportar', array_filter($filtros, 'strlen'))) . '">' . icono('descargar') . 'Exportar CSV</a>',
+        'acciones' => '<a class="btn btn-blanco" href="' . e(purl('suscriptores/exportar', array_filter($filtros, 'strlen'))) . '">' . icono('descargar') . 'Exportar CSV</a>' . boton_modal('modal-suscriptor', 'Agregar suscriptor'),
     ]);
 }

@@ -25,6 +25,39 @@
     setTimeout(function () { window.UI.aviso(d.textContent, d.dataset.destello); }, 450 + i * 150);
   });
 
+  /* ---------- Ventanas modales con formularios ---------- */
+  var recordado = null;
+  try { recordado = JSON.parse(sessionStorage.getItem('modal')); sessionStorage.removeItem('modal'); } catch (err) { /* */ }
+  var hayError = !!$('[data-destello="error"]');
+  $$('dialog.dialogo-form').forEach(function (ventana) {
+    var volver = ventana.dataset.volver;
+    if (volver) ventana.addEventListener('close', function () { location.replace(volver); });
+    /* Si el servidor rechazó el envío, se reabre con lo que se había escrito (sin contraseñas) */
+    $$('form', ventana).forEach(function (form, i) {
+      form.addEventListener('submit', function () {
+        setTimeout(function () {
+          var datos = [];
+          $$('input, select, textarea', form).forEach(function (c) {
+            if (!c.name || c.type === 'password' || c.type === 'file' || c.name === 'csrf') return;
+            datos.push([c.name, c.type === 'checkbox' ? c.checked : c.value]);
+          });
+          try { sessionStorage.setItem('modal', JSON.stringify({ id: ventana.id, i: i, datos: datos })); } catch (err) { /* */ }
+        }, 0);
+      });
+    });
+    if (hayError && recordado && recordado.id === ventana.id) {
+      var form = $$('form', ventana)[recordado.i];
+      recordado.datos.forEach(function (d) {
+        var c = form && form.elements[d[0]];
+        if (!c) return;
+        if (c.type === 'checkbox') c.checked = d[1]; else if (c.tagName) c.value = d[1];
+      });
+      ventana.showModal();
+    } else if (ventana.hasAttribute('data-abierto')) {
+      ventana.showModal();
+    }
+  });
+
   /* ---------- Subida de archivos ---------- */
   function subir(archivo) {
     var datos = new FormData();

@@ -34,7 +34,7 @@ function panel_publicidad(array $partes): void
     foreach ($banners as $b) {
         [$estado, $color] = !$b['activo'] ? ['Pausado', 'e-rojo'] : (($b['hasta'] && $b['hasta'] < $hoy) ? ['Vencido', 'e-naranja'] : (($b['desde'] && $b['desde'] > $hoy) ? ['Programado', 'e-indigo'] : ['Activo', 'e-verde']));
         $mini = $b['ruta'] ? '<img class="mini" src="' . e(Medios::direccion($b, 'miniatura')) . '" alt=""> ' : '';
-        $html .= '<tr><td class="fija">' . $mini . '<a href="' . e(purl('publicidad', ['banner' => $b['id']])) . '#banner">' . e($b['nombre']) . '</a></td><td>' . e($b['cliente']) . '</td><td><span class="etiqueta ' . $color . '">' . $estado . '</span></td>'
+        $html .= '<tr><td class="fija">' . $mini . '<a href="' . e(purl('publicidad', ['banner' => $b['id']])) . '">' . e($b['nombre']) . '</a></td><td>' . e($b['cliente']) . '</td><td><span class="etiqueta ' . $color . '">' . $estado . '</span></td>'
             . '<td>' . ($b['desde'] || $b['hasta'] ? fecha($b['desde'], false) . ' – ' . fecha($b['hasta'], false) : 'Sin límite') . '</td><td class="num">' . dinero($b['valor']) . '</td>'
             . '<td class="num">' . numero($b['vistas']) . '</td><td class="num">' . numero($b['clics']) . '</td><td class="num">' . numero($b['vistas'] ? $b['clics'] * 100 / $b['vistas'] : 0, 2) . '</td>'
             . '<td class="celda-acciones"><form method="post" class="en-linea">' . campo_csrf() . '<input type="hidden" name="accion" value="eliminar_banner"><input type="hidden" name="id" value="' . (int) $b['id'] . '">'
@@ -50,12 +50,12 @@ function panel_publicidad(array $partes): void
     }
     $b ??= ['id' => 0, 'cliente_id' => 0, 'nombre' => '', 'tipo' => 'imagen', 'medio_id' => null, 'html' => '', 'enlace' => '', 'valor' => 0, 'desde' => null, 'hasta' => null, 'activo' => 1, 'ruta' => null, 'variantes' => ''];
 
-    $html .= '<div class="rejilla"><form class="tarjeta col-8" id="banner" method="post" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="banner"><input type="hidden" name="id" value="' . (int) $b['id'] . '">'
-        . '<div class="tarjeta-titulo"><div><h2>' . ($b['id'] ? 'Editar banner' : 'Nuevo banner') . '</h2><p>Para mostrarlo, agrégalo a un bloque «Publicidad» en Diseño o insértalo dentro de una noticia.</p></div></div>';
+    $banner = '<form method="post" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="banner"><input type="hidden" name="id" value="' . (int) $b['id'] . '">'
+        . '<p class="nota">Para mostrarlo, agrégalo a un bloque «Publicidad» en Diseño o insértalo dentro de una noticia.</p>';
     if (!$clientes) {
-        $html .= '<p class="nota">Primero crea un cliente.</p></form>';
+        $banner .= '<p>Primero crea un cliente.</p></form>';
     } else {
-        $html .= '<div class="campos"><div class="campo c-6"><label>Cliente</label><select class="control" name="cliente_id">' . opciones_select($clientes, $b['cliente_id']) . '</select></div>'
+        $banner .= '<div class="campos"><div class="campo c-6"><label>Cliente</label><select class="control" name="cliente_id">' . opciones_select($clientes, $b['cliente_id']) . '</select></div>'
             . '<div class="campo c-6"><label>Nombre del banner</label><input class="control" name="nombre" required value="' . e($b['nombre']) . '"></div>'
             . '<div class="campo c-6"><label>Tipo</label><select class="control" name="tipo">' . opciones_select(['imagen' => 'Imagen', 'html' => 'Código HTML'], $b['tipo']) . '</select></div>'
             . '<div class="campo c-6"><label>Enlace al hacer clic</label><input class="control" type="url" name="enlace" value="' . e($b['enlace']) . '" placeholder="https://"></div>'
@@ -66,23 +66,28 @@ function panel_publicidad(array $partes): void
             . '<div class="campo c-3"><label>Hasta</label><input class="control" name="hasta" value="' . e(fecha($b['hasta'], false)) . '" placeholder="dd/mm/aaaa"></div>'
             . '<div class="campo c-3"><label>Valor cobrado ($)</label><input class="control" type="number" min="0" name="valor" value="' . (int) $b['valor'] . '"></div>'
             . '<div class="campo c-3"><label class="interruptor"><input type="checkbox" role="switch" name="activo" value="1"' . ($b['activo'] ? ' checked' : '') . '>Activo</label></div></div>'
-            . '<div class="barra-guardar">' . ($b['id'] ? '<a class="btn btn-blanco" href="' . e(purl('publicidad')) . '">Cancelar</a>' : '') . '<button class="btn">Guardar banner</button></div></form>';
+            . modal_botones('Guardar banner') . '</form>';
     }
 
-    $c = BD::fila('SELECT * FROM {clientes} WHERE id = ?', [(int) get('cliente')]) ?? ['id' => 0, 'nombre' => '', 'contacto' => '', 'correo' => '', 'telefono' => ''];
-    $html .= '<section class="tarjeta col-4"><div class="tarjeta-titulo"><h2>Clientes</h2></div><ul class="lista">';
+    $c =BD::fila('SELECT * FROM {clientes} WHERE id = ?', [(int) get('cliente')]) ?? ['id' => 0, 'nombre' => '', 'contacto' => '', 'correo' => '', 'telefono' => ''];
+    $html .= '<section class="tarjeta"><div class="tarjeta-titulo"><h2>Clientes</h2>' . boton_modal('modal-cliente', 'Nuevo cliente', 'btn-blanco') . '</div><ul class="lista">';
     foreach ($clientes as $id => $nombre) {
         $html .= '<li><div><a href="' . e(purl('publicidad', ['cliente' => $id])) . '">' . e($nombre) . '</a></div><form method="post">' . campo_csrf()
             . '<input type="hidden" name="accion" value="eliminar_cliente"><input type="hidden" name="id" value="' . (int) $id . '"><button class="btn-icono" data-confirmar="borrar">' . icono('borrar') . '</button></form></li>';
     }
-    $html .= '</ul><form method="post">' . campo_csrf() . '<input type="hidden" name="accion" value="cliente"><input type="hidden" name="id" value="' . (int) $c['id'] . '">';
+    $html .= '</ul></section>';
+
+    $cliente = '<form method="post" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="cliente"><input type="hidden" name="id" value="' . (int) $c['id'] . '"><div class="campos">';
     foreach (['nombre' => 'Nombre del cliente', 'contacto' => 'Persona de contacto', 'correo' => 'Correo', 'telefono' => 'Teléfono'] as $campo => $texto) {
-        $html .= '<div class="campo"><input class="control" name="' . $campo . '" placeholder="' . $texto . '" value="' . e($c[$campo]) . '"' . ($campo === 'nombre' ? ' required' : '') . '></div>';
+        $cliente .= '<div class="campo c-6"><label>' . $texto . '</label><input class="control" name="' . $campo . '" value="' . e($c[$campo]) . '"' . ($campo === 'nombre' ? ' required' : '') . '></div>';
     }
-    $html .= '<button class="btn btn-blanco">' . ($c['id'] ? 'Guardar cliente' : 'Agregar cliente') . '</button></form></section></div>';
+    $cliente .= '</div>' . modal_botones('Guardar cliente') . '</form>';
+
+    $html .= modal('modal-banner', $b['id'] ? 'Editar banner' : 'Nuevo banner', $banner, $b['id'] ? purl('publicidad') : '', 'dialogo-xl')
+        . modal('modal-cliente', $c['id'] ? 'Editar cliente' : 'Nuevo cliente', $cliente, $c['id'] ? purl('publicidad') : '');
 
     panel_vista('Publicidad', $html, 'publicidad', ['editor' => true,
-        'acciones' => '<a class="btn btn-blanco" href="' . e(purl('publicidad/exportar', $rango)) . '">' . icono('descargar') . 'Exportar CSV</a>']);
+        'acciones' => '<a class="btn btn-blanco" href="' . e(purl('publicidad/exportar', $rango)) . '">' . icono('descargar') . 'Exportar CSV</a>' . boton_modal('modal-banner', 'Nuevo banner')]);
 }
 
 function publicidad_guardar(): never

@@ -24,6 +24,15 @@ code { background: var(--fondo-suave); padding: 1px 6px; border-radius: 6px; wor
 /* Igual para un interruptor o casilla solo en su columna, junto a campos con rótulo */
 .campos > .campo > :is(.interruptor, .casilla):only-child { margin-top: auto; min-height: var(--alto-control); }
 
+/* Ventanas modales con formularios */
+.dialogo-form { width: min(640px, calc(100vw - 28px)); padding: 18px 20px; }
+.dialogo-xl { width: min(860px, calc(100vw - 28px)); }
+.dialogo-cabeza { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.dialogo-cabeza h2 { font-size: 16px; }
+.dialogo-form .dialogo-botones { margin-top: 18px; }
+.dialogo-form .barra-guardar { position: static; padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tarjeta-titulo .btn { margin-left: auto; }
+
 /* Editor */
 .editor-rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 .editor-lateral { display: flex; flex-direction: column; gap: 14px; }
