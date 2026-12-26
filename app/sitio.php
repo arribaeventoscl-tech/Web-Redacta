@@ -108,6 +108,7 @@ function sitio_mostrar(array $pagina): void
         $variables[] = '--fuente-titulos: ' . $fuentes[Ajustes::obtener('fuente')];
     }
 
+    Bloques::$enPortada = (bool) $pagina['portada'];
     /* La portada va primero: sus grupos eligen las noticias antes que los demás */
     $zonaArriba = $pagina['portada'] ? Bloques::zona('portada_superior') : '';
     $zonaLateral = $pagina['sin_lateral'] ? '' : Bloques::zona('lateral');

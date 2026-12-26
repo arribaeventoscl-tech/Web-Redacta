@@ -35,6 +35,9 @@ final class Bloques
     private static ?array $porZona = null;
     private static ?array $banners = null;
 
+    /* Los grupos de noticias arman la portada: en secciones y noticias no salen */
+    public static bool $enPortada = false;
+
     /* Noticias ya mostradas por un grupo, para no repetirlas en el siguiente */
     private static array $mostradas = [];
 
@@ -65,6 +68,9 @@ final class Bloques
         self::cargar();
         $html = '';
         foreach (self::$porZona[$zona] ?? [] as $b) {
+            if ($b['tipo'] === 'grupo' && !self::$enPortada) {
+                continue;
+            }
             $config = json_decode($b['config'], true) ?: [];
             $cuerpo = $b['tipo'] === 'grupo' ? self::grupo($config, $b['titulo']) : self::cuerpo($b['tipo'], $config);
             if ($cuerpo !== '') {
