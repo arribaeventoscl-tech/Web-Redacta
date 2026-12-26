@@ -43,11 +43,16 @@ function panel_menus(array $partes): void
     $id = (int) ($partes[0] ?? 0);
     $actual = array_column($menus, null, 'id')[$id] ?? null;
 
-    $html = '<section class="tarjeta"><ul class="lista">';
+    $html = '<section class="tarjeta"><div class="tabla-contenedor"><table class="tabla"><thead><tr><th class="fija">Menú</th><th class="num">Elementos</th><th></th></tr></thead><tbody>';
+    $totales = array_column(BD::filas('SELECT menu_id, COUNT(*) AS n FROM {menu_elementos} GROUP BY menu_id'), 'n', 'menu_id');
     foreach ($menus as $m) {
-        $html .= '<li><div><a href="' . e(purl('menus/' . $m['id'])) . '">' . e($m['nombre']) . '</a></div><a class="btn-icono" title="Editar" href="' . e(purl('menus/' . $m['id'])) . '">' . icono('editar') . '</a></li>';
+        $html .= '<tr><td class="fija">' . e($m['nombre']) . '</td><td class="num">' . numero($totales[$m['id']] ?? 0) . '</td>'
+            . '<td class="celda-acciones"><a class="btn-icono" title="Editar" href="' . e(purl('menus/' . $m['id'])) . '">' . icono('editar') . '</a>'
+            . '<form method="post" class="en-linea" action="' . e(purl('menus')) . '">' . campo_csrf() . '<input type="hidden" name="accion" value="eliminar"><input type="hidden" name="id" value="' . (int) $m['id'] . '">'
+            . '<button class="btn-icono" title="Eliminar" data-confirmar="borrar">' . icono('borrar') . '</button></form></td></tr>';
     }
-    $html .= '</ul><p class="nota">Para mostrar un menú en el sitio, agrégalo como bloque en <a href="' . e(purl('diseno')) . '">Diseño</a>.</p></section>';
+    $html .= '</tbody></table></div>' . ($menus ? '' : '<div class="vacio"><strong>Sin menús</strong></div>')
+        . '<p class="nota">Para mostrar un menú en el sitio, agrégalo como bloque en <a href="' . e(purl('diseno')) . '">Diseño</a>.</p></section>';
     $html .= modal('modal-menu-nuevo', 'Nuevo menú', '<form method="post" action="' . e(purl('menus')) . '" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="crear">'
         . '<div class="campo"><label>Nombre del menú</label><input class="control" name="nombre" required></div>' . modal_botones('Crear') . '</form>');
 
