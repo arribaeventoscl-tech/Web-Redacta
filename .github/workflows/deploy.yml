@@ -25,6 +25,10 @@ jobs:
       - name: Obtener el código
         uses: actions/checkout@v6
 
+      # Si algún archivo PHP tiene un error de sintaxis, no se sube nada
+      - name: Revisar la sintaxis PHP
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
       - name: Subir cambios por FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:

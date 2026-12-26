@@ -52,7 +52,7 @@ function panel_menus(array $partes): void
             . '<button class="btn-icono" title="Eliminar" data-confirmar="borrar">' . icono('borrar') . '</button></form></td></tr>';
     }
     $html .= '</tbody></table></div>' . ($menus ? '' : '<div class="vacio"><strong>Sin menús</strong></div>')
-        . '<p class="nota">Para mostrar un menú en el sitio, agrégalo como bloque en <a href="' . e(purl('diseno')) . '">Diseño</a>.</p></section>';
+        . '<p class="nota">Para mostrar un menú en el sitio, agrégalo en <a href="' . e(purl('bloques')) . '">Bloques del sitio</a>.</p></section>';
     $html .= modal('modal-menu-nuevo', 'Nuevo menú', '<form method="post" action="' . e(purl('menus')) . '" data-validar>' . campo_csrf() . '<input type="hidden" name="accion" value="crear">'
         . '<div class="campo"><label>Nombre del menú</label><input class="control" name="nombre" required></div>' . modal_botones('Crear') . '</form>');
 

@@ -10,11 +10,22 @@ const MODULOS = [
     'medios' => ['Medios', 'subir', 'Contenido', false],
     'menus' => ['Menús', 'menu', 'Apariencia', true],
     'diseno' => ['Diseño', 'lateral', 'Apariencia', true],
+    'bloques' => ['Bloques del sitio', 'componentes', 'Apariencia', true],
     'publicidad' => ['Publicidad', 'dinero', 'Negocio', true],
     'suscriptores' => ['Suscriptores', 'personas', 'Comunicación', true],
     'boletines' => ['Boletines', 'correo', 'Comunicación', true],
     'usuarios' => ['Usuarios', 'escudo', 'Sistema', true],
     'ajustes' => ['Ajustes', 'ajustes', 'Sistema', true],
+];
+
+/* grupo => [texto en el menú superior, icono] */
+const GRUPOS = [
+    'General' => ['Inicio', 'inicio'],
+    'Contenido' => ['Contenido', 'editar'],
+    'Apariencia' => ['Apariencia', 'lateral'],
+    'Negocio' => ['Negocio', 'dinero'],
+    'Comunicación' => ['Comunicación', 'correo'],
+    'Sistema' => ['Sistema', 'ajustes'],
 ];
 
 function purl(string $ruta = '', array $parametros = []): string
@@ -134,7 +145,20 @@ function panel_vista(string $titulo, string $contenido, string $modulo, array $o
       <img class="marca-img" src="<?= e(recurso('recursos/logo.svg')) ?>" alt="Web Redacta">
       <span class="marca-texto"><strong><?= e($sitio) ?></strong><small>Web Redacta</small></span>
     </a>
-    <nav class="modulos"></nav>
+    <nav class="modulos" aria-label="Secciones">
+<?php
+    $grupoActual = MODULOS[$modulo][2] ?? 'General';
+    $mostrados = [];
+    foreach (MODULOS as $clave => [, , $g, $soloAdmin]) {
+        if (isset($mostrados[$g]) || ($soloAdmin && !es_administrador())) {
+            continue;
+        }
+        $mostrados[$g] = true;
+        echo '<a' . ($g === $grupoActual ? ' class="activo" aria-current="true"' : '') . ' href="' . e(purl($clave === 'inicio' ? '' : $clave)) . '">'
+            . icono(GRUPOS[$g][1]) . e(GRUPOS[$g][0]) . '</a>';
+    }
+?>
+    </nav>
     <div class="cabecera-acciones">
       <button type="button" class="btn-icono solo-escritorio" data-contraer aria-label="Contraer o expandir el menú lateral"><?= icono('lateral') ?></button>
       <a class="btn-icono" href="<?= e(url()) ?>" target="_blank" rel="noopener" title="Ver el sitio" aria-label="Ver el sitio"><?= icono('ojo') ?></a>
@@ -157,10 +181,12 @@ function panel_vista(string $titulo, string $contenido, string $modulo, array $o
         if ($soloAdmin && !es_administrador()) {
             continue;
         }
+        /* En pantallas anchas se ven solo las del grupo elegido arriba; en el celular, todas */
+        $otro = $g === $grupoActual ? '' : ' otro-grupo';
         if ($g !== $grupo) {
-            echo '<p class="lateral-titulo">' . e($grupo = $g) . '</p>';
+            echo '<p class="lateral-titulo' . $otro . '">' . e($grupo = $g) . '</p>';
         }
-        echo '<a' . ($clave === $modulo ? ' class="activo" aria-current="page"' : '') . ' href="' . e(purl($clave === 'inicio' ? '' : $clave)) . '" title="' . e($nombre) . '">'
+        echo '<a class="' . ($clave === $modulo ? 'activo' : '') . $otro . '"' . ($clave === $modulo ? ' aria-current="page"' : '') . ' href="' . e(purl($clave === 'inicio' ? '' : $clave)) . '" title="' . e($nombre) . '">'
             . '<span class="ficha" style="--c:var(--' . ($clave === $modulo ? 'azul' : 'indigo') . ')">' . icono($dibujo) . '</span><span>' . e($nombre) . '</span></a>';
     }
 ?>
