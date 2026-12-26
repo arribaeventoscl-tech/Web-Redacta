@@ -20,7 +20,7 @@ $clave = 'Prueba-' . bin2hex(random_bytes(8));
 ob_start();
 $_POST = [
     'csrf' => token_csrf(), 'codigo' => instalador_codigo(), 'servidor' => getenv('WR_BD_SERVIDOR'), 'puerto' => '3306',
-    'nombre' => getenv('WR_BD_NOMBRE'), 'usuario' => getenv('WR_BD_USUARIO'), 'clave' => getenv('WR_BD_CLAVE'), 'prefijo' => 'wr_',
+    'nombre' => getenv('WR_BD_NOMBRE'), 'usuario' => getenv('WR_BD_USUARIO'), 'clave' => getenv('WR_BD_CLAVE'), 'prefijo' => 'prueba_', // nunca wr_: «reemplazar» borraría el sitio real si comparten base
     'reemplazar' => '1', 'sitio' => 'Diario de Prueba', 'admin_nombre' => 'Admin Prueba', 'admin_correo' => 'admin@example.com',
     'admin_clave' => $clave, 'panel' => 'gestion-prueba', 'plantilla' => 'diario', 'zona' => 'America/Santiago', 'ejemplo' => '1',
 ];

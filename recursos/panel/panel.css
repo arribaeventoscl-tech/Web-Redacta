@@ -12,6 +12,18 @@ code { background: var(--fondo-suave); padding: 1px 6px; border-radius: 6px; wor
 .a-rojo { background: #ffe9e7; }
 .desplegable-menu form { margin: 0; }
 
+/* Separación vertical fuera de la rejilla .campos (que ya trae la suya) */
+:not(.campos) > .campo + :is(.campo, .btn, .fila, .nota, .interruptor) { margin-top: 10px; }
+.barra-guardar { margin-top: 14px; }
+/* Dentro de una tarjeta los botones van sueltos al pie, sin un segundo recuadro */
+.tarjeta .barra-guardar { position: static; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lista + form, .fila + .nota, form + form, .nota + .ordenable, .zona-subir + .filtros { margin-top: 12px; }
+
+/* En filtros con rótulo, el botón queda a la altura del campo y no del rótulo */
+.filtros { align-items: flex-end; }
+/* Igual para un interruptor o casilla solo en su columna, junto a campos con rótulo */
+.campos > .campo > :is(.interruptor, .casilla):only-child { margin-top: auto; min-height: var(--alto-control); }
+
 /* Editor */
 .editor-rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 .editor-lateral { display: flex; flex-direction: column; gap: 14px; }
@@ -43,7 +55,7 @@ code { background: var(--fondo-suave); padding: 1px 6px; border-radius: 6px; wor
 .ordenable-item.arrastrando { opacity: .4; }
 .ordenable-cabeza { display: flex; align-items: center; gap: 8px; }
 .asa { cursor: grab; font-size: 18px; color: var(--texto-3); user-select: none; touch-action: none; }
-.orden-botones { margin-left: auto; display: flex; gap: 2px; }
+.orden-botones { margin-left: auto; display: flex; gap: 5px; }
 .ordenable-cabeza { flex-wrap: wrap; }
 .ordenable-cabeza .btn-icono { width: 26px; height: 26px; min-width: 0; font-size: 13px; }
 .zona-diseno { min-width: 0; }
