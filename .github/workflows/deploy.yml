@@ -1,0 +1,51 @@
+name: Publicar en hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Solo simular (no sube ni borra nada)"
+        type: boolean
+        default: true
+
+# Evita que dos publicaciones escriban en el servidor al mismo tiempo
+concurrency:
+  group: deploy-ftp
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v6
+
+      - name: Subir cambios por FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          # Carpeta de destino vista desde la cuenta FTP; debe terminar en /
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
+          dry-run: ${{ inputs.dry_run || false }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.vs/**
+            **/.vscode/**
+            **/node_modules/**
+            **/*.env
+            **/.env*
+            **/*.sln
+            **/*.slnx
+            **/*.phpproj
+            **/*.phpproj.user
+            README.md

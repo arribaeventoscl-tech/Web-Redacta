@@ -1,0 +1,4 @@
+# El archivo de control del despliegue no debe ser visible desde la web
+<Files ".ftp-deploy-sync-state.json">
+    Require all denied
+</Files>
